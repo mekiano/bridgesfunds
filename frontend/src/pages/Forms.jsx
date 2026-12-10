@@ -106,6 +106,24 @@ function AuthForm({ fields, action, endpoint, destination }) {
       event.currentTarget.elements.namedItem('confirm_password')?.focus()
       return
     }
+    if (data.referral?.trim()) {
+      const referral = data.referral.trim()
+      let code = referral
+      if (/^(https?:\/\/|\/register[/?])/i.test(referral)) {
+        try {
+          const link = new URL(referral, window.location.origin)
+          code = link.pathname.replace(/\/$/, '') === '/register' ? link.searchParams.get('ref')?.trim() : null
+        } catch {
+          code = null
+        }
+      }
+      if (!code || code.length > 32 || /\s/.test(code)) {
+        setStatus({ error: 'Enter a referral code or paste a complete BridgeFunds referral link.' })
+        event.currentTarget.elements.namedItem('referral')?.focus()
+        return
+      }
+      data.referral = code
+    }
     setStatus({ busy: true })
     try {
       const result = await api(endpoint, { method: 'POST', data })
@@ -124,7 +142,7 @@ function AuthForm({ fields, action, endpoint, destination }) {
     {params.get('expired') === '1' && endpoint === '/auth/login/' && <p role="status" className="rounded-lg bg-sage px-4 py-3 text-forest">
       Your session expired. Please sign in again.
     </p>}
-    {fields.map(([label, name, type, autoComplete]) => <AuthField key={name} label={label} name={name} type={type} autoComplete={autoComplete} placeholder={`Enter ${label.toLowerCase()}`} optional={name === 'referral'} initialValue={name === 'referral' ? params.get('ref') ?? '' : undefined} />)}
+    {fields.map(([label, name, type, autoComplete]) => <AuthField key={name} label={label} name={name} type={type} autoComplete={autoComplete} placeholder={name === 'referral' ? 'Paste a code or referral link' : `Enter ${label.toLowerCase()}`} optional={name === 'referral'} initialValue={name === 'referral' ? params.get('ref') ?? '' : undefined} />)}
     {verificationRequired && <AuthField label="Authenticator or recovery code" name="code" type="text" autoComplete="one-time-code" />}
     <button className="mt-6 w-full rounded-full bg-brand px-6 py-3 text-base font-bold text-white transition hover:bg-forest-dark" disabled={status.busy}>{verificationRequired ? 'Verify and log in' : action}</button>
     {status.error && <p role="alert" className="mt-4 rounded-lg bg-gold/15 px-4 py-3">{status.error}</p>}
@@ -180,6 +198,6 @@ export const StaffLogin = () => (
 
 export const Register = () => (
   <AuthPage key="register" title="Create your account" subtitle="Sign up for BridgeFunds." action="Register" endpoint="/auth/register/"
-    fields={[[ 'Name', 'first_name', 'text', 'given-name'], ['Username', 'username', 'text', 'username'], ['Email', 'email', 'email', 'email'], ['Password', 'password', 'password', 'new-password'], ['Confirm password', 'confirm_password', 'password', 'new-password'], ['Referral code (optional)', 'referral', 'text']]}
+    fields={[[ 'Name', 'first_name', 'text', 'given-name'], ['Username', 'username', 'text', 'username'], ['Email', 'email', 'email', 'email'], ['Password', 'password', 'password', 'new-password'], ['Confirm password', 'confirm_password', 'password', 'new-password'], ['Referral code or link (optional)', 'referral', 'text']]}
     footer={<>Have an account? <Link to="/login" className="font-bold text-brand">Login</Link></>} />
 )

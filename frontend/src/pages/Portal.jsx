@@ -191,7 +191,7 @@ export function Dashboard() {
   const { data, error } = useData('/dashboard/')
   const { data: recent, error: recentError } = useData('/transactions/recent/')
   return <>
-    <ReferralLink />
+    <ReferralCode />
     <Feedback error={error} loading={!data}>
       {data && <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(titles).map(([key, [title, icon]]) => <article key={key} className={`${card} flex flex-col items-center justify-center px-5 py-6 text-center ${key === 'referral_earnings' ? 'sm:col-span-2 lg:col-span-1 lg:col-start-2' : ''}`}>
@@ -598,27 +598,27 @@ export function Transactions({ wallet = 'deposit' }) {
   </>
 }
 
-function ReferralLink() {
+function ReferralCode() {
   const { t } = usePortalText()
   const { data, error } = useData('/referrals/')
   const [copyStatus, setCopyStatus] = useState('')
-  const referralUrl = data ? new URL(data.link, window.location.origin).href : ''
+  const referralCode = data?.code ?? ''
 
-  async function copyLink() {
+  async function copyCode() {
     try {
-      await navigator.clipboard.writeText(referralUrl)
-      setCopyStatus('Referral link copied.')
+      await navigator.clipboard.writeText(referralCode)
+      setCopyStatus('Referral code copied.')
     } catch {
-      setCopyStatus('Copy is unavailable. Select the link to copy it manually.')
+      setCopyStatus('Copy is unavailable. Select the code to copy it manually.')
     }
   }
 
   return <Feedback error={error} loading={!data}>
     {data && <div className="mt-4 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm sm:p-5">
-      <label className="block font-bold" htmlFor="referral-link">{t('Your referral link')}</label>
-      <div className="mt-2 flex">
-        <input id="referral-link" className={`${field} min-w-0 flex-1 rounded-r-none bg-paper`} value={referralUrl} readOnly onFocus={event => event.target.select()} />
-        <button type="button" className="rounded-r-lg bg-forest px-5 py-3 text-sm font-bold text-white hover:bg-forest-dark" onClick={copyLink}>{t('Copy')}</button>
+      <label className="block font-bold" htmlFor="referral-code">{t('Your referral code')}</label>
+      <div className="mt-2 grid gap-2 sm:flex sm:gap-0">
+        <input id="referral-code" className={`${field} min-w-0 flex-1 bg-paper font-mono text-xs [padding-inline:0.5rem] sm:rounded-r-none sm:[padding-inline:1rem]`} value={referralCode} readOnly onFocus={event => event.target.select()} />
+        <button type="button" className="rounded-lg bg-forest px-5 py-3 text-sm font-bold text-white hover:bg-forest-dark sm:rounded-l-none" onClick={copyCode}>{t('Copy')}</button>
       </div>
       {copyStatus && <p role="status" className="mt-2">{t(copyStatus)}</p>}
     </div>}
@@ -629,7 +629,7 @@ export function Referrals({ commissions = false }) {
   const { t } = usePortalText()
   const [kind, setKind] = useState('deposit')
   return <>
-    <ReferralLink />
+    <ReferralCode />
     {commissions ? <>
       <div role="group" aria-label="Commission types" className="mt-6 flex flex-wrap gap-3">
         {referralKinds.map(([value, label]) => <button key={value} type="button" aria-pressed={kind === value}
