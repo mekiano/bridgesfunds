@@ -1,0 +1,73 @@
+name: Deploy BridgeFunds
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: bridgefunds-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bridgefunds
+          POSTGRES_USER: bridgefunds
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U bridgefunds -d bridgefunds" --health-interval 5s --health-timeout 4s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and test release images
+        env:
+          VITE_SMARTSUPP_CHAT_URL: ${{ vars.VITE_SMARTSUPP_CHAT_URL }}
+        run: |
+          image_repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE_REPO=$image_repo" >> "$GITHUB_ENV"
+          docker build -f deploy/Dockerfile.backend -t "$image_repo-backend:$GITHUB_SHA" backend
+          docker run --rm --network host -e DJANGO_SECRET_KEY=ci-only-local-test-secret \
+            -e PGHOST=127.0.0.1 -e PGDATABASE=bridgefunds -e PGUSER=bridgefunds -e PGPASSWORD=ci-only \
+            "$image_repo-backend:$GITHUB_SHA" python manage.py test --noinput
+          docker build -f deploy/Dockerfile.frontend --build-arg VITE_SMARTSUPP_CHAT_URL \
+            -t "$image_repo-frontend:$GITHUB_SHA" frontend
+
+      - name: Publish release images
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE_REPO-backend:$GITHUB_SHA"
+          docker push "$IMAGE_REPO-frontend:$GITHUB_SHA"
+
+      - name: Deploy to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          : "${VPS_HOST:?}" "${VPS_USER:?}" "${VPS_SSH_KEY:?}" "${VPS_KNOWN_HOSTS:?}"
+          umask 077
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          options=(-i "$ssh_dir/key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts")
+          target="$VPS_USER@$VPS_HOST"
+          ssh "${options[@]}" "$target" 'mkdir -p ~/bridgefunds/incoming'
+          scp "${options[@]}" deploy/compose.yaml deploy/Caddyfile deploy/release.sh "$target:bridgefunds/incoming/"
+          ssh "${options[@]}" "$target" "bash ~/bridgefunds/incoming/release.sh '$IMAGE_REPO' '$GITHUB_SHA'"

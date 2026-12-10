@@ -1,0 +1,73 @@
+name: bridgefunds
+
+x-django-environment: &django-environment
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+  DJANGO_DEBUG: "0"
+  DJANGO_ALLOWED_HOSTS: "${SITE_DOMAIN:?Set SITE_DOMAIN},127.0.0.1"
+  DJANGO_CSRF_ORIGINS: "https://${SITE_DOMAIN}"
+  DJANGO_TRUST_HTTPS_PROXY: "1"
+  TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
+  PGHOST: db
+  PGPORT: "5432"
+  PGDATABASE: bridgefunds
+  PGUSER: bridgefunds
+  PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+services:
+  web:
+    image: ${IMAGE_REPO:?Set IMAGE_REPO}-frontend:${IMAGE_TAG:?Set IMAGE_TAG}
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    image: ${IMAGE_REPO}-backend:${IMAGE_TAG}
+    environment: *django-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/auth/csrf/', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+    restart: unless-stopped
+
+  scheduler:
+    image: ${IMAGE_REPO}-backend:${IMAGE_TAG}
+    environment: *django-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "while true; do python manage.py advance_simulation; sleep 900 & wait $$!; done"]
+    init: true
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bridgefunds
+      POSTGRES_USER: bridgefunds
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bridgefunds", "-d", "bridgefunds"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
