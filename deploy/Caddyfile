@@ -11,3 +11,21 @@
 		file_server
 	}
 }
+
+admin.{$SITE_DOMAIN} {
+	root * /srv
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle / {
+		redir /staff/sign-in 302
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
