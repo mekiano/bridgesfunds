@@ -69,7 +69,9 @@ export default function Home() {
         <div>
           <p className={label}>About us</p>
           <h2 className={title}>BridgeFunds</h2>
-          <p className="my-5">BridgeFunds is a fictional investment education platform built around simulated USDT.</p>
+          <p className="my-5">BridgeFunds is a global, multi-asset brokerage firm, headquartered in Canada, with over a decade of market expertise.
+We empower traders worldwide with a nimble and powerful platform, offering access to a diverse range of markets including Forex, Commodities, Indices, Shares, and Cryptocurrency CFDs.
+With over 1,000 staff across 30+ global offices, we've built a trusted trading ecosystem designed to simplify and accelerate your path to financial success..</p>
           <p className="mb-8">Learn how to compare portfolio choices and interpret hypothetical outcomes. The platform does not accept real funds.</p>
           <Link to="/about" className={outline}>About BridgeFunds</Link>
         </div>
@@ -92,7 +94,7 @@ export default function Home() {
         {[
           ['▣', 'Dashboard', '/dashboard'],
           ['⇄', 'Wallet Transfer', '/account/transfer'],
-          ['₮', 'Simulated Deposit', '/deposit'],
+          ['₮', 'Deposit', '/deposit'],
         ].map(([icon, name, to]) => (
           <Link key={to} to={to} className="group flex flex-col items-center gap-3 text-sm font-semibold text-forest underline underline-offset-4 sm:text-base">
             <span className="grid size-12 place-items-center rounded-xl border-2 border-forest text-2xl leading-none transition group-hover:bg-sage sm:size-14" aria-hidden="true">{icon}</span>
@@ -103,8 +105,8 @@ export default function Home() {
 
       <section className="bg-gradient-to-br from-forest to-forest-dark text-white">
         <div className={`${wrap} text-center md:text-left`}>
-          <h2 className="mx-auto max-w-md text-4xl md:mx-0 md:text-5xl">Learn before you commit capital</h2>
-          <p className="mx-auto my-6 max-w-md text-white/75 md:mx-0">Start with investment fundamentals and see how they apply to simulated USDT scenarios.</p>
+          <h2 className="mx-auto max-w-md text-4xl md:mx-0 md:text-5xl">Trade anywhere, anytime</h2>
+          <p className="mx-auto my-6 max-w-md text-white/75 md:mx-0">Our intuitive platform allows both new and experienced traders to trade anytime, anywhere, with ease and convenience.</p>
           <Link to="/register" className="inline-block rounded-full bg-white px-8 py-3 font-bold text-ink transition hover:bg-sage hover:text-ink">Register</Link>
         </div>
       </section>
@@ -134,7 +136,7 @@ export default function Home() {
       <section className={`${wrap} text-center`}>
         <p className={label}>Support</p>
         <h2 className="text-3xl text-ink md:text-4xl">How to get started</h2>
-        <p className="my-4">Watch how to register, log in, and complete a simulated deposit, investment, or withdrawal.</p>
+        <p className="my-4">Watch how to register, log in, and complete a deposit, investment, or withdrawal.</p>
         <Link to="/contact" className={outline}>Contact support</Link>
         <video controls playsInline preload="none" aria-label="BridgeFunds getting-started walkthrough"
           poster={`${import.meta.env.BASE_URL}images/walkthrough-poster.png`}
@@ -147,9 +149,9 @@ export default function Home() {
           <ol className="mt-3 list-decimal space-y-2 pl-5">
             <li><strong>Registration.</strong> Select Register and enter your name, username, email, and password. Add a referral code if you have one.</li>
             <li><strong>Login.</strong> Enter your email or username and password. Enter your verification code if 2FA is enabled.</li>
-            <li><strong>Deposit.</strong> Choose a method, enter a simulated amount, and select Payment Completed (Simulation). Upload a fictional PNG or JPEG slip and select Done. The deposit stays pending until staff approve it.</li>
+            <li><strong>Deposit.</strong> Choose a method, enter an amount, and select Payment Completed (Simulation). Upload a fictional PNG or JPEG slip and select Done. The deposit stays pending until staff approve it.</li>
             <li><strong>Investment.</strong> Select an available plan. Choose the Deposit Wallet or Bonus Wallet, enter an amount, review the request, and confirm.</li>
-            <li><strong>Withdrawal.</strong> Select a method and choose the Deposit, Interest, or Referral Wallet. Review the amount and any simulated fee, then confirm and check Withdrawal History.</li>
+            <li><strong>Withdrawal.</strong> Select a method and choose the Deposit, Interest, or Referral Wallet. Review the amount and any fee, then confirm and check Withdrawal History.</li>
           </ol>
         </details>
       </section>
@@ -161,9 +163,9 @@ export default function Home() {
         <h2 className={`${title} mx-auto max-w-md`}>Think beyond the next trade</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {[
-            ['Trading', 'topic-trading.webp', 'Practise reading market movements and compare hypothetical trading decisions.'],
-            ['Asset Management', 'topic-asset-management.webp', 'Explore how allocation and diversification can shape a simulated portfolio.'],
-            ['Crypto Mining', 'topic-crypto-mining.webp', 'Learn how mining supports some blockchain networks and what affects its costs.'],
+            ['Trading', 'topic-trading.webp', 'Cultivate enduring client relationships and drive sustainable margins through trusted trading partnerships within our Wealth Management division'],
+            ['Asset Management', 'topic-asset-management.webp', 'Develop and refine unique investment capabilities to consistently deliver superior performance'],
+            ['Crypto Mining', 'topic-crypto-mining.webp', 'Capitalize on the growing demand for crypto mining, providing valuable portfolio diversification and alternative income streams'],
           ].map(([name, image, description]) => (
             <article key={name} className="flex flex-col overflow-hidden rounded-xl border border-forest/40 bg-white">
               <img src={`${import.meta.env.BASE_URL}images/${image}`} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
@@ -227,7 +229,7 @@ export default function Home() {
             ['Strategic Vision', 'Explore different strategies and choose scenarios that support your learning goals.'],
             ['Dependable Support', 'Use the walkthroughs and contact the support team when you need help.'],
             ['Steady Progress', 'Practise regularly and see how the same strategy behaves under different conditions.'],
-            ['Careful Execution', 'Check your assumptions and review each simulated decision before moving on.'],
+            ['Careful Execution', 'Check your assumptions and review each decision before moving on.'],
           ].map(([name, text]) => (
             <div key={name} className="border-b border-forest/35 px-4 py-6">
               <h3 className="text-xl text-ink">{name}</h3>
@@ -246,9 +248,9 @@ export default function Home() {
           <div className="self-center p-6 sm:p-8">
             <span aria-hidden="true" className="text-5xl leading-none text-brand">“</span>
             <blockquote className="text-lg text-ink">
-              <p>Everyone should have room to learn how investing works. BridgeFunds gives you a place to practise with simulated USDT and build confidence at your own pace.</p>
+              <p>We believe the financial system should be built to work for everyone. That’s why we create products that let you start investing at your own pace, on your own terms</p>
             </blockquote>
-            <figcaption className="mt-4 font-semibold text-forest">BridgeFunds education team</figcaption>
+            <figcaption className="mt-4 font-semibold text-forest">Philip George</figcaption>
             <Link className="mt-3 inline-block text-sm underline" to="/important-disclosure">Important Disclosure</Link>
           </div>
         </figure>
@@ -257,8 +259,8 @@ export default function Home() {
       <section className="relative isolate overflow-hidden bg-forest-dark text-center text-white">
         <PublicImage name="Closing banner" decorative className="absolute inset-0 h-full opacity-25" />
         <div className="relative px-5 py-20 md:py-32">
-          <h2 className="text-4xl md:text-5xl">Build your investment knowledge</h2>
-          <p className="my-5">Explore portfolios, risk, and hypothetical outcomes with simulated USDT.</p>
+          <h2 className="text-4xl md:text-5xl">More than just a Trading Firm</h2>
+          <p className="my-5">Aspire is an investment manager with broad expertise across public and private markets, investing on behalf of savers and investors globally.</p>
           <Link to="/register" className="inline-block rounded-full bg-gold px-8 py-3 font-bold transition hover:bg-white hover:text-ink">Register</Link>
         </div>
       </section>

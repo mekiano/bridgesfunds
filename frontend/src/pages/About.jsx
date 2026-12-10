@@ -16,7 +16,7 @@ export default function About() {
         <div className="absolute inset-0 bg-gradient-to-r from-forest-dark/90 to-forest-dark/40" />
         <div className={`${wrap} relative py-20 md:py-32`}>
           <p className="mb-4 text-sm font-bold uppercase tracking-widest text-gold">About us</p>
-          <h1 className="max-w-3xl text-4xl leading-tight md:text-6xl">About BridgeFunds’s investment simulation</h1>
+          <h1 className="max-w-3xl text-4xl leading-tight md:text-6xl">Plus more ways to trade, invest and learn</h1>
         </div>
       </section>
 
@@ -28,17 +28,17 @@ export default function About() {
             className={`relative aspect-[4/5] object-top ${photo}`} />
         </div>
         <div>
-          <Eyebrow>Who we are</Eyebrow>
-          <h2 className="text-3xl text-ink md:text-4xl">A place to practise investment decisions</h2>
-          <p className="mt-6">BridgeFunds is an educational platform for practising with simulated USDT.</p>
-          <p className="mt-4">Use hypothetical balances and transactions to see how investment decisions fit together.</p>
+          {/* <Eyebrow>Who we are</Eyebrow> */}
+          <h2 className="text-3xl text-ink md:text-4xl">Because when you succeed, we all do.</h2>
+          <p className="mt-6">Your success is our success. We're committed to making trading accessible, not overwhelming. Our user-friendly tools are built to simplify the process, empowering you to focus on your goals, not technical hurdles.</p>
+          <p className="mt-4">We believe technology should serve people, and that's reflected in every aspect of our platform.</p>
         </div>
       </section>
 
       <section className="bg-white">
         <div className={`${wrap} py-14 text-center md:py-20`}>
-          <Eyebrow>Our approach</Eyebrow>
-          <h2 className="mx-auto max-w-2xl text-4xl text-ink md:text-5xl">Four habits to build as you practise</h2>
+          <Eyebrow>SUPER RELIABLE</Eyebrow>
+          <h2 className="mx-auto max-w-2xl text-4xl text-ink md:text-5xl">Switch to BridgeFunds today and experience the difference</h2>
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 text-left md:grid-cols-2">
             {strengths.map(([name, text], n) => (
               <div key={name} className={`${card} flex gap-5 bg-paper p-7`}>
@@ -56,22 +56,22 @@ export default function About() {
       <section className={`${wrap} grid items-center gap-7 py-12 md:grid-cols-[1fr_1.1fr_1fr] md:py-20`}>
         <div>
           <h2 className="text-3xl text-ink md:text-4xl">What We Believe</h2>
-          <p className="mt-4">Everyone should have a chance to learn how investing works. A practice environment gives learners time to ask questions, compare strategies, and see what happens when they change a decision.</p>
+          <p className="mt-4">We empower individuals with the same tools as major institutions. Our cutting-edge platform offers accessible trading in stocks, options, and beyond, with a secure and customizable experience tailored to your unique needs.</p>
         </div>
         <PublicImage src={`${import.meta.env.BASE_URL}images/about-beliefs.jpg`}
           alt="A smiling woman in a navy blazer"
           className="mx-auto aspect-[2/3] max-w-[18rem] rounded-xl" />
         <blockquote className="text-ink">
           <span className="font-display text-5xl leading-none text-forest" aria-hidden="true">“</span>
-          <p className="text-lg leading-relaxed">Write down what you expect before running a scenario. Then compare your expectation with the result.</p>
-          <footer className="mt-4 text-sm font-bold text-forest">BridgeFunds practice prompt</footer>
+          <p className="text-lg leading-relaxed">We are investment managers, entrusted with daily decisions that impact savers and investors globally</p>
+          <footer className="mt-4 text-sm font-bold text-forest">Jennifer Marie</footer>
         </blockquote>
       </section>
 
       <section aria-label="Our vision and mission" className="mx-auto max-w-3xl px-5 pb-12 md:pb-20">
         {[
-          ['Our Vision', 'We want investment education to feel accessible to people of all experience levels. We envision a place where learners can take their time, question their assumptions, and build confidence in how they evaluate investment choices.'],
-          ['Our Mission', 'We help people learn by practising with simulated USDT. Through guided scenarios, learners can compare allocations, understand risk and fees, and trace how their decisions affect a hypothetical portfolio without putting real money at risk.'],
+          ['Our Vision', 'Our vision is to become the leading global trading platform, recognized for our innovative technology, world-class service, and commitment to excellence. We aspire to provide our clients with the most comprehensive and advanced trading solutions available, and to be a trusted partner in their financial success. We aim to create a culture of growth, diversity, and inclusivity, where our team members can thrive and our clients can achieve their full potential.'],
+          ['Our Mission', 'Our mission is to empower our clients to make informed trading decisions and to provide them with the tools and resources necessary to achieve their financial goals. We strive to create a seamless and secure trading environment that promotes transparency, trust, and collaboration'],
         ].map(([name, text]) => (
           <div key={name} className="grid gap-3 border-b border-forest/40 py-7 sm:grid-cols-[9rem_1fr] sm:gap-6 sm:py-9">
             <h2 className="text-sm font-bold uppercase tracking-widest text-forest">{name}</h2>
@@ -82,22 +82,23 @@ export default function About() {
 
       <section className="bg-gradient-to-br from-forest to-forest-dark py-14 text-center text-white md:py-20">
         <div className={wrap}>
-          <h2 className="text-4xl md:text-5xl">Practise without risking real funds</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-white/75">Simulated USDT balances have no cash value. The platform does not accept real funds.</p>
+          <h2 className="text-4xl md:text-5xl">Give your money the chance to work as hard as you do</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-white/75">At our trading company, we are committed to transparency, trust, and collaboration. We work tirelessly to ensure that our clients have access to the latest news, research, and market insights so that they can make informed trading decisions. We also pride ourselves on our commitment to security, utilizing the latest technology and best practices to keep our clients’ information and assets safe.
+We are dedicated to providing our clients with a seamless, innovative, and world-class trading experience. We believe everyone deserves the opportunity to achieve their financial goals, and we are here to help you do that. Thank you for choosing our trading investment website as your partner in financial success.</p>
         </div>
       </section>
 
       <section className={`${wrap} py-12 md:py-20`}>
         <div className="rounded-3xl border border-ink/10 bg-white p-8 text-center shadow-sm md:p-12">
           <h3 className="text-3xl text-ink">How to get started</h3>
-          <p className="my-5">Have a question about registration, login, or the simulation?</p>
+          <p className="my-5">Have a question about registration, login, or the deposit process?</p>
           <Button to="/contact">Contact support</Button>
         </div>
       </section>
 
       <section className="bg-sage/35 px-5 py-14 md:py-20">
         <div className="mx-auto max-w-3xl">
-          <h2 className="text-center text-sm font-bold uppercase tracking-widest text-forest">Financial education for every stage of life</h2>
+          <h2 className="text-center text-sm font-bold uppercase tracking-widest text-forest">Financial solutions for every step in life</h2>
           <figure className="relative mt-7 grid items-end sm:mt-10 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-8 rounded-2xl border border-forest/40 bg-white" />
             <img src={`${import.meta.env.BASE_URL}images/about-financial-education.jpg`}
@@ -106,9 +107,9 @@ export default function About() {
             <div className="relative self-center p-7 sm:p-9 sm:pt-14">
               <span className="text-5xl leading-none text-forest" aria-hidden="true">“</span>
               <blockquote className="text-lg leading-relaxed text-ink">
-                <p>Planning for the future starts with understanding your choices. By comparing strategies and reviewing the results, you can build the confidence to ask better questions about investing.</p>
+                <p>Investing for the future is as important to us as it to you. And that means it deserves active management - the best people using the smartest tools, latest data and canniest insights.</p>
               </blockquote>
-              <figcaption className="mt-4 text-sm font-bold text-forest">BridgeFunds education team</figcaption>
+              <figcaption className="mt-4 text-sm font-bold text-forest">Gloria Johnson</figcaption>
             </div>
           </figure>
         </div>
@@ -119,9 +120,9 @@ export default function About() {
           className="absolute inset-0 -z-10 h-full w-full object-cover object-[65%_center]" />
         <div className="absolute inset-0 -z-10 bg-forest-dark/60" aria-hidden="true" />
         <div className="mx-auto max-w-2xl px-5 py-16 md:py-24">
-          <h2 className="text-3xl md:text-5xl">Help the next generation learn about money</h2>
-          <p className="mx-auto my-5 max-w-xl">Parents and guardians can explore simple investment concepts with their children using fictional examples and simulated USDT.</p>
-          <Button to="/how-to-enroll">Explore family learning</Button>
+          <h2 className="text-3xl md:text-5xl">We have a place for our future generation</h2>
+          <p className="mx-auto my-5 max-w-xl">Create a trading account for your kids and allow them to leave the life they desire in the future by building the foundation for them now.</p>
+          <Button to="/how-to-enroll">Enroll your kid</Button>
         </div>
       </section>
     </>

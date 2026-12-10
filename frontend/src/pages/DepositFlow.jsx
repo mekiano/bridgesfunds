@@ -107,9 +107,9 @@ export function DepositReview({ proof = false }) {
         <dl className="divide-y divide-dashed divide-ink/15 rounded-xl border border-ink/15">
           {[
             ['Deposit method', method.name],
-            ['Amount (simulated USDT)', amount],
+            ['Amount (USDT)', amount],
             ['Deposit fee', '0 USDT'],
-            ['Simulated total', amount],
+            ['Total', amount],
             ['Status', t('Awaiting a simulation slip')],
           ].map(([label, value]) => <div className="flex flex-wrap justify-between gap-2 px-4 py-3" key={label}>
             <dt>{t(label)}</dt><dd className="font-bold text-forest">{value}</dd>

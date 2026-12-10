@@ -1,12 +1,12 @@
 import { Button, Eyebrow, wrap } from '../components/ui'
 
 const steps = [
-  ['Recurring Investments', 'Explore how regular practice contributions can change a hypothetical portfolio over time.'],
-  ['Portfolio Rebalancing', 'See how changing an allocation can bring a portfolio back toward its original target.'],
-  ['Dividend Reinvesting', 'Learn how reinvesting a hypothetical payout can affect long-term results.'],
+  ['Automatic Recurring Investments', 'Set your recurring investments and make a habit out of investing. Try $100 a day.'],
+  ['Automatic Portfolio Rebalancing', 'We will adjust your Base portfolio as needed to help keep your allocations on track with your long-term money goals'],
+  ['Automatic Dividend Reinvesting', 'If you receive dividends (payouts) from your investments, they are automatically reinvested'],
 ]
 
-const topics = ['Investment fundamentals', 'Portfolio allocation', 'Risk awareness', 'Simulated wallets', 'Transaction history']
+const topics = ['Integrating Trained A.I', 'Investing', 'Retiring', 'Child Support', 'Loan']
 const images = `${import.meta.env.BASE_URL}images/`
 
 export default function Admission() {
@@ -14,7 +14,7 @@ export default function Admission() {
     <div className="bg-paper">
       <section className={`${wrap} py-12 md:py-16`}>
         <h1 className="max-w-2xl text-4xl leading-tight text-forest md:text-5xl">Ready to enroll?<br />We hope to meet you soon</h1>
-        <p className="mt-4 max-w-xl leading-relaxed">Get familiar with investing at your own pace. BridgeFunds brings together educational scenarios and simulated USDT so you can explore strategies and review your decisions as you learn.</p>
+        <p className="mt-4 max-w-xl leading-relaxed">Become a better investor on the go, right in the app BridgeFunds was built to give everyone the tools of wealth-building. Whether you’re new to investing or planning for your family’s future, we bundle our products, tools, and education into subscription tiers — each curated to meet you on whichever stage of life you’re in.</p>
 
         <div className="mt-9 border-t border-forest/50 pt-7">
           <Eyebrow>The process</Eyebrow>
@@ -41,7 +41,7 @@ export default function Admission() {
       <section className={`${wrap} grid items-start gap-6 py-12 md:grid-cols-2 md:gap-14 md:py-16`}>
         <div>
           <h2 className="text-3xl text-forest md:text-4xl">Standards &amp; Safety</h2>
-          <p className="my-4 max-w-md">BridgeFunds uses simulated balances and fictional scenarios for investment education. The platform accepts no real funds, and simulated outcomes have no cash value.</p>
+          <p className="my-4 max-w-md">As a leading Forex broker, we uphold the highest standards of regulation and compliance. We are also strictly audited and keep all client funds in a segregated trust account, to ensure your money is protected</p>
           <Button>Get Started</Button>
         </div>
         <ul className="space-y-2 border-t border-forest/30 pt-4 text-sm">

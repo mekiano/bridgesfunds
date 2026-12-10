@@ -2,15 +2,15 @@ import { Button, Eyebrow, wrap } from '../components/ui'
 
 const images = `${import.meta.env.BASE_URL}images/`
 const benefits = [
-  ['↔', 'Compare approaches', 'Discuss how each participant allocated their hypothetical portfolio.'],
-  ['◎', 'Use a shared example', 'Start with one fictional scenario so the group can compare decisions under the same conditions.'],
-  ['✓', 'Review outcomes together', 'Identify the assumptions that had the biggest effect on each simulated result.'],
+  ['↔', 'Earn Monthly Rewards', 'With an active business account of $50,000 or more, you can receive 5% of your staked amount monthly, giving your investments a consistent boost'],
+  ['◎', 'Access High-Value Loans', 'Enjoy the opportunity to secure loans starting from $1,000,000 based on the amount you have staked, giving your business the capital it needs to thrive'],
+  ['✓', 'Exclusive Business Insights', 'As a business account holder, you will receive priority access to direct updates and vital information from the company, keeping you ahead of the curve.'],
 ]
 
 const rows = [
   {
     title: 'Account Security at BridgeFunds',
-    description: 'Each participant uses their own BridgeFunds account, with separate sign-in details and simulated balances.',
+    description: 'At BridgeFunds, your security is our top priority. We’ve implemented advanced systems and protocols to ensure your business account is protected from risks and unauthorized access.',
     image: 'business-office.webp',
     alt: 'A person working on a laptop in an office',
   },
@@ -22,14 +22,14 @@ const rows = [
   },
   {
     title: 'Support Team',
-    description: 'Signed-in users can open a support ticket or use the portal chat for help with their account or a practice exercise.',
+    description: 'Our 24/7 support team is always available to assist with any security concerns or inquiries, ensuring you have peace of mind while managing your account.',
     image: 'business-support.jpg',
     alt: 'People wearing headsets at their desks',
     action: { to: '/contact', label: 'Contact Support' },
   },
   {
     title: 'Security & Protection',
-    description: 'Use fictional information in your exercises and uploads. Keep real payment details, wallet addresses, and personal documents out of the simulation.',
+    description: 'GITLimited, Later & Early accounts are SIPC-insured up to $500,000. SIPC does not protect against market risk, which is the risk inherent in a fluctuating market',
     image: 'business-protection.jpg',
     alt: 'A shield inside a safe in front of market chart graphics',
     action: { to: '/important-disclosure', label: 'Read the Disclosure' },
@@ -42,17 +42,20 @@ export default function BusinessAccount() {
       <section className="bg-sage/35">
         <div className={`${wrap} py-12 md:py-16`}>
           <header className="mx-auto mb-6 max-w-3xl md:mb-8">
-            <Eyebrow>Business Account</Eyebrow>
-            <h1 className="text-4xl leading-tight text-forest md:text-5xl">Build Your Team’s Investing Skills with BridgeFunds</h1>
+            <Eyebrow>Our Program</Eyebrow>
+            <h1 className="text-4xl leading-tight text-forest md:text-5xl">Maximize Your Earnings with Our Exclusive Business Account</h1>
           </header>
           <img src={`${images}business-meeting.jpg`} alt="A presenter giving a strategy update to a team"
             width="1024" height="1024" className="mx-auto aspect-[16/9] w-full max-w-3xl rounded-2xl object-cover object-[center_35%]" />
 
           <div className="mx-auto mt-12 grid max-w-3xl gap-8 md:mt-16 md:grid-cols-2">
             <div>
-              <Eyebrow>Why practise together</Eyebrow>
-              <h2 className="text-3xl text-forest md:text-4xl">See what your team can learn from one scenario</h2>
-              <p className="my-4 leading-relaxed">Compare different decisions side by side using simulated USDT. Each team member can practise in their own account, then discuss their approach with the group.</p>
+              <Eyebrow>Why Business Account</Eyebrow>
+              <h2 className="text-3xl text-forest md:text-4xl">Unlock the potential of your business account today and enjoy premium rewards</h2>
+              <p className="my-4 leading-relaxed">At BridgeFunds, we offer tailored solutions for businesses looking to grow and secure their financial future. Our Business Account is designed with flexibility, growth opportunities, and security at its core. Here’s why opening a business account with BridgeFunds is the right choice:
+Become an Ambassador: Refer up to 20 individuals and earn an Ambassador Badge, elevating your status within our community.
+
+Bonus for Long-Term Investors: Invest and top up for 3 consecutive months without withdrawals or reinvestment to receive 10% of your invested capital as a special reward.</p>
               <Button>Create an Account</Button>
             </div>
             <ul className="space-y-3">

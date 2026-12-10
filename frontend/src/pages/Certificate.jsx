@@ -5,7 +5,7 @@ import Brand from '../components/Brand'
 const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'h-6 w-6 text-brand' }
 const requirements = [
   [<svg {...svg}><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5Z" /><path d="M4 19a2 2 0 0 1 2-2h12" /></svg>, 'Review your activity', 'Check your investment, wallet, and transaction records for the exercise.'],
-  [<svg {...svg}><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16 9.5" /></svg>, 'Summarize the outcome', 'Record the objective, key assumptions, and simulated results.'],
+  [<svg {...svg}><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16 9.5" /></svg>, 'Summarize the outcome', 'Record the objective, key assumptions, and results.'],
   [<svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>, 'Educational record', 'The example illustrates a personal practice record. It carries no accreditation or professional licence.'],
 ]
 

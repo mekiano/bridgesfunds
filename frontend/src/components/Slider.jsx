@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import PublicImage from './PublicImage'
 
 const slides = [
-  ['hero-team.jpg', 'Learn to Invest with Simulated USDT', 'Explore investment decisions in an educational simulation. BridgeFunds does not accept real funds.'],
-  ['hero-currencies.jpg', 'Understand Portfolio Risk', 'Explore allocation and diversification using hypothetical portfolios valued in simulated USDT.'],
-  ['hero-city.jpg', 'Compare Investment Scenarios', 'See how different assumptions can change hypothetical outcomes, using simulated USDT.'],
+  ['hero-team.jpg', 'Unlock Global Markets. Trade with Power', 'BridgeFunds provides access to Forex, Commodities, Indices, Shares, and Cryptocurrency CFDs. Experience a nimble and powerful trading platform, designed for your global ambition'],
+  ['hero-currencies.jpg', 'Diversify Your Portfolio. Explore Multiple Assets', 'From Forex to Crypto CFDs, BridgeFunds offers a comprehensive suite of trading options. Seize opportunities across global markets with our powerful platform.'],
+  ['hero-city.jpg', 'Crypto CFDs & Beyond. Trade the Future, Today', 'BridgeFunds delivers a modern trading experience, featuring Cryptocurrency CFDs alongside Forex, Commodities, and more. Access powerful tools and global markets.'],
 ]
 
 export default function Slider() {
