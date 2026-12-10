@@ -6,8 +6,9 @@ export const site = {
 
 // Top menu. An entry with a list instead of a path becomes a dropdown.
 export const nav = [
-  
+  ['Home', '/'],
   ['About', '/about'],
+  ['Plans', '/plan'],
   ['Insights', [
     ['Insights', '/program'],
     ['Important Disclosure', '/important-disclosure'],
@@ -15,7 +16,13 @@ export const nav = [
   ['Trading Programme', '/admission'],
   ['Business Account', '/business-account'],
   ['Copy Trading', '/copy-trading'],
-  
+  ['Contact', '/contact'],
+  ['Account', [
+    ['Login', '/login'],
+    ['Sign up', '/register'],
+    ['Business Account', '/business-account'],
+    ['How to Buy Crypto', '/how-to-buy-crypto'],
+  ]],
 
 ]
 
