@@ -427,7 +427,7 @@ export function PortalChat({ publicPage = false }) {
 
   if (stage === 'provider') return null
 
-  return <div className={`fixed right-3 z-30 flex max-w-[calc(100%_-_1.5rem)] flex-col items-end gap-2 sm:right-5 ${publicPage ? 'bottom-3 sm:bottom-5' : 'bottom-15 sm:bottom-17'}`}>
+  return <div className={`fixed right-3 z-30 flex max-w-[calc(100%_-_1.5rem)] flex-col items-end gap-2 sm:right-5 ${publicPage ? 'bottom-3 sm:bottom-5' : 'bottom-3 md:bottom-17'}`}>
     {(stage === 'welcome' || stage === 'connecting') && <section id="portal-chat" aria-labelledby="portal-chat-title" className="w-80 max-w-full rounded-2xl border border-ink/15 bg-white p-4 shadow-xl">
       <header className="flex items-center gap-3">
         <BrandMark />

@@ -65,8 +65,8 @@ export function OperationReceipt({ kind }) {
           ['Earned interest (USDT)', data.earned != null && money(data.earned)],
           ['Received interest (USDT)', data.received != null && money(data.received)],
           ['Proof', data.has_proof != null && t(data.has_proof ? 'Uploaded' : 'No slip')],
-        ].filter(([, value]) => value).map(([label, value]) => <div key={label} className="flex flex-wrap justify-between gap-2 py-4">
-          <dt>{t(label)}</dt><dd className="break-all font-bold text-forest">{value}</dd>
+        ].filter(([, value]) => value).map(([label, value]) => <div key={label} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
+          <dt>{t(label)}</dt><dd className="font-bold text-forest [overflow-wrap:anywhere] sm:text-right">{value}</dd>
         </div>)}
       </dl>}
     </Feedback>

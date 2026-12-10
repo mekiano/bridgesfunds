@@ -13,7 +13,7 @@ class MethodData(serializers.ModelSerializer):
 
     class Meta:
         model = DepositMethod
-        fields = ["id", "name", "code", "identifier"]
+        fields = ["id", "name", "code", "identifier", "coin_type"]
 
 class DepositData(serializers.ModelSerializer):
     method = serializers.StringRelatedField()
@@ -32,6 +32,9 @@ class DepositData(serializers.ModelSerializer):
 class DepositOptions(ActiveOptions):
     model = DepositMethod
     serializer_class = MethodData
+
+    def get_queryset(self):
+        return DepositMethod.in_display_order(super().get_queryset())
 
 class DepositRecords(RecordAPI):
     model = Deposit

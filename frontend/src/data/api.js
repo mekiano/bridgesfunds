@@ -1,5 +1,6 @@
 let csrfToken
 let refreshing
+export const SESSION_EXPIRED_EVENT = 'bridgefunds:session-expired'
 const unavailable = 'We couldn’t connect to BridgeFunds. Please try again in a moment.'
 
 async function request(path, { method = 'GET', data } = {}) {
@@ -32,6 +33,9 @@ export async function api(path, options) {
     if (error.status !== 401 || path.startsWith('/auth/')) throw error
     refreshing ??= request('/auth/refresh/', { method: 'POST' }).finally(() => { refreshing = undefined })
     try { await refreshing } catch (refreshError) {
+      if (refreshError.status === 401) {
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+      }
       if ([400, 401, 403].includes(refreshError.status)) throw error
       throw refreshError
     }

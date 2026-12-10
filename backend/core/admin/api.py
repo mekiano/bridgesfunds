@@ -91,12 +91,14 @@ def workflow(request, section):
             "actions": actions.get(record.status, ()) if access["process"] else (),
         } for record in page]
     if access["view_methods"]:
+        methods = method.objects.all()
+        methods = method.in_display_order(methods) if section == "deposits" else methods.order_by("name")
         result["methods"] = [{
             "id": item.pk, "name": item.name, "active": item.active,
             "fee": str(item.fee) if hasattr(item, "fee") else None,
             **({"coin": item.coin, "network": item.network} if section == "withdrawals"
                else {"identifier_label": item.identifier_label, "identifier": item.identifier}),
-        } for item in method.objects.order_by("name")]
+        } for item in methods]
     return Response(result)
 
 

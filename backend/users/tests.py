@@ -1,9 +1,12 @@
+from datetime import timedelta
+
 from django.test import TestCase
+from django.utils import timezone
 from django.core.cache import cache
 from rest_framework.test import APIClient
 from referrals.models import Referral
 from wallets.models import Wallet
-from .models import User
+from .models import AuthSession, User
 
 class AuthenticationTests(TestCase):
     def setUp(self):
@@ -33,6 +36,44 @@ class AuthenticationTests(TestCase):
         self.client.cookies["sim_refresh"] = rotated
         self.assertEqual(self.post("/api/auth/logout/", {}).status_code, 200)
         self.assertEqual(self.client.get("/api/dashboard/").status_code, 401)
+
+    def test_staff_and_member_idle_limits(self):
+        for username, staff, limit in (("member", False, 15), ("staff", True, 10)):
+            with self.subTest(staff=staff):
+                user = User.objects.create_user(
+                    username, f"{username}@example.test", self.password, is_staff=staff,
+                )
+                login = self.post("/api/auth/login/", {"identifier": username, "password": self.password})
+                self.assertEqual(login.status_code, 200)
+                session = AuthSession.objects.get(user=user)
+                AuthSession.objects.filter(pk=session.pk).update(
+                    last_activity=timezone.now() - timedelta(minutes=limit) + timedelta(seconds=20),
+                )
+                self.assertEqual(self.client.get("/api/account/").status_code, 200)
+                AuthSession.objects.filter(pk=session.pk).update(
+                    last_activity=timezone.now() - timedelta(minutes=limit),
+                )
+                self.assertEqual(self.client.get("/api/account/").status_code, 401)
+                self.assertEqual(self.post("/api/auth/refresh/", {}).status_code, 401)
+                self.assertEqual(self.post("/api/session/activity/", {}).status_code, 401)
+
+    def test_only_activity_post_extends_idle_time(self):
+        self.assertEqual(self.post("/api/auth/register/", self.payload).status_code, 200)
+        session = AuthSession.objects.get()
+        prior = timezone.now() - timedelta(minutes=13)
+        AuthSession.objects.filter(pk=session.pk).update(last_activity=prior)
+        response = self.client.get("/api/session/activity/")
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(response.data["idle_remaining_ms"], 120_000)
+        self.assertEqual(self.post("/api/auth/refresh/", {}).status_code, 200)
+        session.refresh_from_db()
+        self.assertEqual(session.last_activity, prior)
+
+        response = self.post("/api/session/activity/", {})
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(response.data["idle_remaining_ms"], 840_000)
+        session.refresh_from_db()
+        self.assertGreater(session.last_activity, prior)
 
     def test_email_login_and_referral(self):
         referrer = User.objects.create_user(username="referrer", email="refer@example.test", password=self.password)

@@ -90,7 +90,7 @@ function AuthField({ label, name, type, placeholder, optional, initialValue, aut
   )
 }
 
-const perks = ['', 'Compare investment scenarios', 'Review your wallet and investment history']
+const perks = ['Compare investment scenarios', 'Review your wallet and investment history']
 
 // Login and register are full-screen pages without header or footer, as in the original.
 function AuthForm({ fields, action, endpoint, destination }) {
@@ -121,6 +121,9 @@ function AuthForm({ fields, action, endpoint, destination }) {
   }
 
   return <form className="mt-4" onSubmit={submit}>
+    {params.get('expired') === '1' && endpoint === '/auth/login/' && <p role="status" className="rounded-lg bg-sage px-4 py-3 text-forest">
+      Your session expired. Please sign in again.
+    </p>}
     {fields.map(([label, name, type, autoComplete]) => <AuthField key={name} label={label} name={name} type={type} autoComplete={autoComplete} placeholder={`Enter ${label.toLowerCase()}`} optional={name === 'referral'} initialValue={name === 'referral' ? params.get('ref') ?? '' : undefined} />)}
     {verificationRequired && <AuthField label="Authenticator or recovery code" name="code" type="text" autoComplete="one-time-code" />}
     <button className="mt-6 w-full rounded-full bg-brand px-6 py-3 text-base font-bold text-white transition hover:bg-forest-dark" disabled={status.busy}>{verificationRequired ? 'Verify and log in' : action}</button>

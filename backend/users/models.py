@@ -2,6 +2,7 @@ from uuid import uuid4
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 def referral_code():
     return uuid4().hex
@@ -24,6 +25,12 @@ class User(AbstractUser):
             models.UniqueConstraint(Lower("email"), name="users_email_ci_unique"),
             models.UniqueConstraint(Lower("username"), name="users_username_ci_unique"),
         ]
+
+
+class AuthSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    last_activity = models.DateTimeField(default=timezone.now)
 
 
 from .security_models import RecoveryCode, TwoFactor  # noqa: F401

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import Brand from '../components/Brand'
 import MenuToggle from '../components/MenuToggle'
+import ResponsiveRecords from '../components/ResponsiveRecords'
+import { useSessionTimeout } from '../data/sessionTimeout'
 import { api } from '../data/api'
 import { formatAmount } from '../data/amounts'
 import BitcoinChart from '../components/BitcoinChart'
@@ -164,6 +166,7 @@ export function PortalLayout() {
 function PortalShell() {
   const { t } = usePortalText()
   const { data: user, error } = useData('/account/')
+  useSessionTimeout(Boolean(user), '/login')
   if (error?.status === 401) return <Navigate to="/login" replace />
   return (
     <>
@@ -243,13 +246,9 @@ function Table({ rows, columns, detailsBase }) {
     if (dateColumns.has(key)) return row[key] ? <time dateTime={row[key]}>{new Date(row[key]).toLocaleString(lang)}</time> : '—'
     return decimalColumns.has(key) ? formatAmount(row[key]) : key === 'type' ? t(row[key]) : row[key]
   }
-  return <div className="mt-4 overflow-x-auto rounded-xl bg-white">
-    <table className="w-full text-left text-sm">
-      <thead className="bg-sage"><tr>{columns.map(key => <th key={key} className="px-4 py-3">{t(columnLabels[key])}</th>)}</tr></thead>
-      <tbody>{rows.map((row, index) => <tr key={row.reference ? `${row.reference}:${row.wallet ?? ''}` : index} className="border-t border-ink/10">
-        {columns.map(key => <td key={key} className="px-4 py-3">{value(row, key)}</td>)}
-      </tr>)}</tbody>
-    </table>
+  return <div className="mt-4 rounded-xl bg-white">
+    <ResponsiveRecords columns={columns.map(key => ({ key, label: t(columnLabels[key]) }))} rows={rows}
+      rowKey={(row, index) => row.reference ? `${row.reference}:${row.wallet ?? ''}` : index} renderCell={value} />
   </div>
 }
 
@@ -260,7 +259,7 @@ export function RecordHistory({ path, columns, version, detailsBase }) {
   return <Feedback error={error} loading={!data}>
     {data && <>
       <Table rows={data.results} columns={detailsBase ? [...columns, 'details'] : columns} detailsBase={detailsBase} />
-      {(data.previous || data.next) && <div className="mt-4 flex items-center gap-4">
+      {(data.previous || data.next) && <div className="mt-4 flex flex-wrap items-center gap-3">
         <button className={field} disabled={!data.previous} onClick={() => setPage(page - 1)}>{t('Previous')}</button>
         <span>{t('Page')} {page}</span>
         <button className={field} disabled={!data.next} onClick={() => setPage(page + 1)}>{t('Next')}</button>
@@ -270,18 +269,21 @@ export function RecordHistory({ path, columns, version, detailsBase }) {
 }
 
 const depositIcons = new Map([
-  ['fictional-1', ['btc', 'Bitcoin']],
-  ['fictional-2', ['ethereum', 'Ethereum']],
-  ['fictional-3', ['tether', 'Tether']],
-  ['fictional-4', ['tether', 'Tether']],
-  ['fictional-5', ['doge', 'Dogecoin']],
+  ['btc', 'btc'],
+  ['eth', 'ethereum'],
+  ['usdt-erc20', 'tether'],
+  ['usdt-trc20', 'tether'],
+  ['doge', 'doge'],
 ])
+const legacyDepositTypes = ['btc', 'eth', 'usdt-erc20', 'usdt-trc20', 'doge']
+
 
 function DepositOption({ option, action, active, busy, onSelect }) {
   const { t } = usePortalText()
   const identifierField = useRef(null)
   const [copyStatus, setCopyStatus] = useState('')
-  const icon = depositIcons.get(option.code)
+  const legacyType = /^fictional-([1-5])$/.exec(option.code)?.[1]
+  const icon = depositIcons.get(option.coin_type || legacyDepositTypes[Number(legacyType) - 1])
 
   async function copyIdentifier() {
     try {
@@ -295,13 +297,13 @@ function DepositOption({ option, action, active, busy, onSelect }) {
   }
 
   return <article className={`${card} grid w-full min-w-0 items-center gap-5 p-4 sm:w-auto sm:basis-[calc(50%_-_0.625rem)] sm:p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${active ? 'ring-2 ring-gold' : ''}`}>
-    {icon ? <img src={`${import.meta.env.BASE_URL}images/deposit-${icon[0]}.jpg`} alt={icon[1]}
+    {icon ? <img src={`${import.meta.env.BASE_URL}images/deposit-${icon}.jpg`} alt=""
       width="96" height="96" className="mx-auto size-20 rounded-full object-contain lg:size-24" />
       : <div aria-hidden="true" className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest font-display text-5xl font-bold text-gold lg:h-24 lg:w-24 lg:text-6xl">₮</div>}
     <div className="min-w-0 divide-y divide-dashed divide-ink/15 rounded-xl border border-dashed border-ink/15 text-center">
       <h2 className="break-words px-3 py-3 text-lg text-forest">{option.name}</h2>
       <p className="px-3 py-3 text-sm">{t('Deposit fee')} <strong>0 USDT</strong></p>
-      <p className="px-3 py-3 text-sm font-semibold text-ink">{t('')}</p>
+      <p className="px-3 py-3 text-sm font-semibold text-ink">{t('Copy the wallet address below.')}</p>
       <div className="px-3 py-3">
         <div className="flex rounded-lg border border-ink/15">
           <input ref={identifierField} aria-label={`Identifier for ${option.name}`} readOnly value={option.identifier}

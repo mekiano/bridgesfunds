@@ -23,7 +23,7 @@ export default function MarketTicker({ title }) {
     async function refresh() {
       try {
         const { quotes } = await api('/dashboard/market/')
-        if (active) setLiveQuotes(quotes)
+        if (active) setLiveQuotes(quotes ?? [])
       } catch {
         if (active) setLiveQuotes([])
       }
@@ -33,15 +33,15 @@ export default function MarketTicker({ title }) {
     return () => { active = false; window.clearInterval(timer) }
   }, [])
 
-  return <aside aria-label={title} className="fixed inset-x-0 bottom-0 z-20 flex h-12 items-center overflow-hidden border-t border-forest/15 bg-white text-sm text-forest">
-    <span className="shrink-0 border-r border-forest/15 bg-sage px-3 py-2 font-semibold">
+  return <aside aria-label={title} className="border-t border-forest/15 bg-white pb-18 text-sm text-forest md:fixed md:inset-x-0 md:bottom-0 md:z-20 md:flex md:h-12 md:items-center md:overflow-hidden md:pb-0">
+    <span className="block border-b border-forest/15 bg-sage px-4 py-2 font-semibold md:shrink-0 md:border-r md:border-b-0 md:px-3">
       {liveQuotes.length ? 'Kraken' : 'Sample prices'}
     </span>
-    <div tabIndex={0} className="min-w-0 flex-1 overflow-hidden hover:overflow-x-auto focus:overflow-x-auto motion-reduce:overflow-x-auto">
-      <div className="market-ticker-track flex w-max motion-reduce:animate-none">
-        {[false, true].map(duplicate => <ul aria-hidden={duplicate || undefined} key={String(duplicate)} className="flex shrink-0 items-center">
+    <div tabIndex={0} className="min-w-0 md:flex-1 md:overflow-hidden md:hover:overflow-x-auto md:focus:overflow-x-auto md:motion-reduce:overflow-x-auto">
+      <div className="market-ticker-track md:flex md:w-max">
+        {[false, true].map(duplicate => <ul aria-hidden={duplicate || undefined} key={String(duplicate)} className={`${duplicate ? 'hidden' : 'grid'} md:flex md:shrink-0 md:items-center`}>
           {quotes.map(({ coin, price, change }) => (
-            <li key={coin} className="flex items-center gap-2 whitespace-nowrap border-r border-forest/10 px-5 py-2">
+            <li key={coin} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-forest/10 px-4 py-2 md:flex-nowrap md:gap-2 md:whitespace-nowrap md:border-r md:border-b-0 md:px-5">
               <strong>{coin}</strong><span>{dollars.format(price)}</span>
               <span className={change < 0 ? 'text-red-700' : 'text-emerald-700'}>{change >= 0 ? '+' : ''}{change.toFixed(2)}%</span>
             </li>

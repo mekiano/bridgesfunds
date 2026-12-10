@@ -3,8 +3,10 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as PasswordError
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Greatest
 from django.middleware.csrf import get_token
+from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 from rest_framework import serializers
 from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
@@ -20,8 +22,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.utils import get_md5_hash_password
 from referrals.models import Referral
 from wallets.models import Wallet
-from .auth import check_csrf
-from .models import User
+from .auth import active_sessions, check_csrf, idle_limit
+from .models import AuthSession, User
 from .security import check_login
 
 class AuthThrottle(AnonRateThrottle):
@@ -84,8 +86,13 @@ def set_tokens(access, refresh, data=None):
                             path=path, secure=not settings.DEBUG, httponly=True, samesite="Lax")
     return response
 
+@transaction.atomic
 def start_session(user, data=None):
+    now = timezone.now()
+    AuthSession.objects.filter(user=user, last_activity__lte=now - idle_limit(user)).delete()
+    session = AuthSession.objects.create(user=user, last_activity=now)
     token = RefreshToken.for_user(user)
+    token["session_id"] = str(session.pk)
     token["auth_revision"] = user.auth_revision
     # Simple JWT stores the token during for_user(), before custom claims are added.
     OutstandingToken.objects.filter(jti=token["jti"]).update(token=str(token))
@@ -133,6 +140,22 @@ def login(request):
         raise InvalidSession("Invalid, expired or previously used verification credentials.")
     return response
 
+@api_view(["GET", "POST"])
+def session_activity(request):
+    now = timezone.now()
+    sessions = active_sessions(request.user, request.auth, now)
+    if request.method == "POST":
+        sessions.update(last_activity=Greatest("last_activity", Value(now)))
+
+    session = sessions.first()
+    if session is None:
+        raise InvalidSession("Session expired.")
+    remaining = session.last_activity + idle_limit(request.user) - timezone.now()
+    response = Response({"idle_remaining_ms": max(0, int(remaining.total_seconds() * 1000))})
+    response["Cache-Control"] = "no-store"
+    return response
+
+
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
@@ -146,7 +169,8 @@ def refresh(request):
             outstanding = OutstandingToken.objects.select_for_update().filter(jti=token["jti"]).first()
             user = User.objects.filter(pk=token[api_settings.USER_ID_CLAIM], is_active=True).first()
             if (not outstanding or not user or token.get(api_settings.REVOKE_TOKEN_CLAIM) != get_md5_hash_password(user.password)
-                    or token.get("auth_revision", 0) != user.auth_revision):
+                    or token.get("auth_revision", 0) != user.auth_revision
+                    or not active_sessions(user, token, timezone.now()).exists()):
                 raise InvalidSession("Session expired.")
             form = TokenRefreshSerializer(data={"refresh": raw})
             form.is_valid(raise_exception=True)
@@ -163,6 +187,7 @@ def logout(request):
         token = RefreshToken(request.COOKIES.get("sim_refresh", ""))
         with transaction.atomic():
             OutstandingToken.objects.select_for_update().filter(jti=token["jti"]).first()
+            AuthSession.objects.filter(pk=token.get("session_id"), user_id=token[api_settings.USER_ID_CLAIM]).delete()
             token.blacklist()
     except TokenError:
         pass

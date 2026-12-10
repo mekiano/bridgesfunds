@@ -1,14 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import Brand from '../components/Brand'
+import MenuToggle from '../components/MenuToggle'
+import ResponsiveRecords from '../components/ResponsiveRecords'
+import { useSessionTimeout } from '../data/sessionTimeout'
 import { api } from '../data/api'
 import { formatAmount } from '../data/amounts'
 
-const panel = 'rounded-2xl border border-forest/10 bg-white p-5 shadow-sm sm:p-6'
+const panel = 'min-w-0 rounded-2xl border border-forest/10 bg-white p-4 shadow-sm [overflow-wrap:anywhere] sm:p-6'
 const button = 'rounded-lg bg-forest px-4 py-2.5 font-semibold text-white hover:bg-forest-dark disabled:opacity-50'
 const secondary = 'rounded-lg border border-forest/20 bg-white px-4 py-2.5 font-semibold text-forest hover:bg-sage disabled:opacity-50'
 const input = 'min-w-0 rounded-lg border border-forest/25 bg-white px-3 py-2 text-ink'
 const names = { deposits: 'Deposits', withdrawals: 'Withdrawals' }
+const requestColumns = [
+  { key: 'member', label: 'Member and reference' },
+  { key: 'method', label: 'Method' },
+  { key: 'amount', label: 'Amount' },
+  { key: 'status', label: 'Status' },
+  { key: 'actions', label: 'Actions' },
+]
 
 function useStaffData(path, revision) {
   const [result, setResult] = useState({})
@@ -86,6 +96,29 @@ function Methods({ section, data, run, busy }) {
 function Requests({ data, section, run, busy, params, setParams }) {
   const [selected, setSelected] = useState(null)
   const status = params.get('status') || ''
+
+  function requestCell(record, key) {
+    switch (key) {
+      case 'member':
+        return <><strong>{record.user}</strong>{record.account_name && <p>{record.account_name}</p>}{record.account_email && <p>{record.account_email}</p>}
+          <div className="font-mono text-xs">{record.reference}</div><time dateTime={record.created_at}>{new Date(record.created_at).toLocaleString()}</time></>
+      case 'method':
+        return <>{record.method}{record.coin && <p>{record.coin} · {record.network}</p>}
+          {record.wallet && <p className="capitalize">{record.wallet} wallet</p>}
+          {record.destination && <p className="mt-1 font-mono text-xs">{record.destination}</p>}</>
+      case 'amount':
+        return <><strong>{formatAmount(record.amount)} USDT</strong>{record.fee !== null && <p>{formatAmount(record.fee)} USDT fee</p>}</>
+      case 'status':
+        return <span className="inline-block rounded-full bg-sage px-2 py-1">{record.status}</span>
+      case 'actions':
+        if (!record.has_proof && !record.actions.length) return '—'
+        return <div className="mt-1 flex flex-wrap gap-2">
+          {record.has_proof && <a className={secondary} href={`/api/staff/deposits/${record.id}/proof/`}>Download slip</a>}
+          {record.actions.map(([value, label]) => <button key={value} className={secondary} disabled={busy} onClick={() => setSelected({ record, value, label })}>{label}</button>)}
+        </div>
+    }
+  }
+
   return <section className={panel}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-2xl text-forest">Review requests</h2>
@@ -106,21 +139,8 @@ function Requests({ data, section, run, busy, params, setParams }) {
         <button className={secondary} disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
       </div>
     </aside>}
-    {data.records.length ? <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[38rem] text-left text-sm">
-        <thead className="bg-sage text-forest"><tr>{['Member and reference', 'Method', 'Amount', 'Status', 'Actions'].map(label =>
-          <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
-        <tbody>{data.records.map(record => <tr key={record.id} className="border-b border-forest/10 align-top">
-          <td className="p-3"><strong>{record.user}</strong>{record.account_name && <p>{record.account_name}</p>}{record.account_email && <p className="break-all">{record.account_email}</p>}<div className="font-mono text-xs">{record.reference}</div><time dateTime={record.created_at}>{new Date(record.created_at).toLocaleString()}</time></td>
-          <td className="p-3">{record.method}{record.coin && <p>{record.coin} · {record.network}</p>}{record.wallet && <p className="capitalize">{record.wallet} wallet</p>}{record.destination && <p className="mt-1 break-all font-mono text-xs">{record.destination}</p>}</td>
-          <td className="p-3 font-semibold">{formatAmount(record.amount)} USDT{record.fee !== null && <p className="font-normal">{formatAmount(record.fee)} USDT fee</p>}</td>
-          <td className="p-3"><span className="rounded-full bg-sage px-2 py-1">{record.status}</span></td>
-          <td className="p-3"><div className="flex flex-wrap gap-2">
-            {record.has_proof && <a className={secondary} href={`/api/staff/deposits/${record.id}/proof/`}>Download slip</a>}
-            {record.actions.map(([value, label]) => <button key={value} className={secondary} disabled={busy} onClick={() => setSelected({ record, value, label })}>{label}</button>)}
-          </div></td>
-        </tr>)}</tbody>
-      </table>
+    {data.records.length ? <div className="mt-4">
+      <ResponsiveRecords columns={requestColumns} rows={data.records} rowKey={record => record.id} renderCell={requestCell} />
     </div> : <p className="mt-4">No requests match this status.</p>}
     {data.pages > 1 && <div className="mt-4 flex flex-wrap items-center gap-3">
       <button className={secondary} disabled={data.page <= 1} onClick={() => setParams({ section, status, page: data.page - 1 })}>Previous</button>
@@ -234,16 +254,14 @@ function ManagementTool({ tool, params, setParams }) {
         <h2 className="text-2xl text-forest">{data.title}</h2>
         {data.add && <button className={button} onClick={() => setParams({ ...list, record: 'new' })}>Add record</button>}
       </div>
-      {data.rows && (data.rows.length ? <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-sage text-forest"><tr>{data.columns.map(column => <th key={column.name} scope="col" className="p-3">{column.label}</th>)}<th scope="col" className="p-3">Details</th></tr></thead>
-          <tbody>{data.rows.map(row => <tr key={row.id} className="border-b border-forest/10">
-            {row.values.map((value, index) => <td key={data.columns[index].name} className="p-3">{formatCell(value)}</td>)}
-            <td className="p-3"><Link className="font-semibold text-forest underline" to={`?section=management&tool=${tool}&record=${row.id}`}>Open</Link></td>
-          </tr>)}</tbody>
-        </table>
-      </div> : <p>No records yet.</p>)}
-      {data.pages > 1 && <div className="mt-4 flex items-center gap-3">
+      {data.rows && (data.rows.length ? <ResponsiveRecords
+        columns={[...data.columns.map(({ name, label }) => ({ key: name, label })), { key: 'details', label: 'Details' }]}
+        rows={data.rows} rowKey={row => row.id}
+        renderCell={(row, key, index) => key === 'details'
+          ? <Link className="font-semibold text-forest underline" to={`?section=management&tool=${tool}&record=${row.id}`}>Open</Link>
+          : formatCell(row.values[index])}
+      /> : <p>No records yet.</p>)}
+      {data.pages > 1 && <div className="mt-4 flex flex-wrap items-center gap-3">
         <button className={secondary} disabled={data.page === 1} onClick={() => setParams({ ...list, page: data.page - 1 })}>Previous</button>
         <span>Page {data.page} of {data.pages}</span>
         <button className={secondary} disabled={data.page === data.pages} onClick={() => setParams({ ...list, page: data.page + 1 })}>Next</button>
@@ -265,9 +283,11 @@ export default function StaffWorkspace() {
   const [payouts, setPayouts] = useState({})
   const [revision, setRevision] = useState(0)
   const [signOut, setSignOut] = useState({})
+  const [menuOpen, setMenuOpen] = useState(false)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { data, error } = useStaffData('/staff/', revision)
+  useSessionTimeout(Boolean(data || revision), '/staff/sign-in')
   const section = params.get('section')
   const management = section === 'management'
 
@@ -298,7 +318,10 @@ export default function StaffWorkspace() {
     <header className="border-b-4 border-gold bg-forest px-5 py-4 text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
         <Link to="/staff"><Brand onDark /></Link>
-        <nav aria-label="Staff navigation" className="flex flex-wrap items-center gap-4">
+        <MenuToggle controls="staff-navigation" open={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="md:hidden" />
+        <nav id="staff-navigation" aria-label="Staff navigation"
+          onClick={event => { if (event.target.closest('a')) setMenuOpen(false) }}
+          className={`w-full flex-col items-start gap-4 border-t border-white/20 pt-4 md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:border-0 md:pt-0 ${menuOpen ? 'flex' : 'hidden'}`}>
           <Link to="/staff">Overview</Link>
           {Object.keys(data?.sections ?? {}).map(key => <Link key={key} to={`?section=${key}`} aria-current={section === key ? 'page' : undefined} className={section === key ? 'font-bold underline' : undefined}>{names[key]}</Link>)}
           {data && <Link to="?section=management" aria-current={management ? 'page' : undefined}>Management</Link>}
@@ -306,9 +329,9 @@ export default function StaffWorkspace() {
         </nav>
       </div>
     </header>
-    <main className="mx-auto max-w-6xl px-5 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
       <p className="mb-3 text-sm font-semibold text-forest">Staff workspace · Simulated USDT</p>
-      <h1 className="mb-5 text-4xl text-forest">{management ? 'Management' : available ? names[section] : 'Overview'}</h1>
+      <h1 className="mb-5 text-3xl text-forest sm:text-4xl">{management ? 'Management' : available ? names[section] : 'Overview'}</h1>
       {signOut.error && <Notice error>{signOut.error}</Notice>}
       {error && <Notice error>{error.status === 403 ? <>A staff account is required. <Link className="underline" to="/staff/sign-in">Sign in with a staff account</Link></> : error.message}</Notice>}
       {!data && !error && <Notice>Loading staff workspace…</Notice>}
