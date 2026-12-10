@@ -123,7 +123,6 @@ export function DepositReview({ proof = false }) {
             <button type="button" className="rounded-r-lg bg-forest px-4 text-sm font-bold text-white" onClick={copyIdentifier}>{t('Copy')}</button>
           </div>
           {copy && <p role="status" className="mt-2 text-sm">{t(copy)}</p>}
-          <p className="mt-2 text-sm">{t('Use the identifier for this exercise only. Do not send real funds.')}</p>
         </div>
         <Link to="/deposit/proof" state={state} className={`${pill} text-center`}>{t('Payment Completed')}</Link>
         <Link className="text-sm font-bold text-brand hover:underline" to="/deposit">{t('Back to deposit methods')}</Link>
