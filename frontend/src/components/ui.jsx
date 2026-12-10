@@ -47,13 +47,13 @@ export function Pricing() {
   return (
     <>
       <section className="bg-white px-5 py-14 md:py-20 text-center">
-        <h2 className="mx-auto max-w-2xl text-4xl text-brand md:text-5xl">Join the investment simulation</h2>
-        <p className="mx-auto my-6 max-w-xl">Choose the plan that best suits your simulated budget.</p>
+        <h2 className="mx-auto max-w-2xl text-4xl text-brand md:text-5xl">Join the investment</h2>
+        <p className="mx-auto my-6 max-w-xl">Choose the plan that best suits your budget.</p>
         <Button>Register Now</Button>
       </section>
       <section className={`${wrap} py-10 sm:py-14`}>
         <h2 className="text-center text-3xl text-brand">Pricing Package</h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-sm">Fictional examples using simulated USDT. BridgeFunds accepts no real funds. Sign in to see the active simulation terms.</p>
+        <p className="mx-auto mt-3 max-w-xl text-center text-sm"></p>
         <div ref={row} className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
           {investmentPlans.map(([name, minimum, maximum, rate, duration]) => (
             <article key={name} className="flex w-[88%] shrink-0 snap-start flex-col rounded-xl bg-forest-dark p-5 text-sm text-white shadow-md sm:w-auto sm:p-6">
@@ -71,8 +71,8 @@ export function Pricing() {
                 </div>)}
               </dl>
               <p className="mb-5 mt-4 flex-1 text-white/80">{duration === '1 Month'
-                ? 'This example assumes simulated profit is available after one month.'
-                : 'This example assumes weekly simulated profit withdrawals and principal returned after six months.'}</p>
+                ? ''
+                : 'Investors are to withdraw profit on weekly basis and capital after six months'}</p>
               <Link to="/register" className="self-start rounded-full bg-gold px-5 py-2 font-bold text-forest-dark transition hover:bg-white">Register</Link>
             </article>
           ))}

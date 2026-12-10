@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import Brand from '../components/Brand'
+import MenuToggle from '../components/MenuToggle'
 import { api } from '../data/api'
 import { formatAmount } from '../data/amounts'
 import BitcoinChart from '../components/BitcoinChart'
@@ -19,8 +20,8 @@ const accountLinks = [
   ['2FA Security', '/account/2fa'], ['Support Ticket', '/account/support'],
 ]
 const dropdowns = [
-  ['referrals', 'Referrals', referralLinks, 'min-w-52'],
-  ['account', 'Account', accountLinks, 'min-w-44'],
+  ['referrals', 'Referrals', referralLinks, 'md:min-w-52'],
+  ['account', 'Account', accountLinks, 'md:min-w-44'],
 ]
 const referralKinds = [
   ['deposit', 'Deposit Commission'], ['interest', 'Interest Commission'], ['investment', 'Investment Commission'],
@@ -65,12 +66,15 @@ export function Feedback({ error, loading, children }) {
   return children
 }
 
-function PortalNavigation({ signedIn }) {
+function PortalHeader({ signedIn }) {
   const { t } = usePortalText()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState(null)
   const [logout, setLogout] = useState({})
-  const nav = useRef(null)
+  const header = useRef(null)
+  const menuToggle = useRef(null)
 
   async function signOut() {
     setLogout({ busy: true })
@@ -83,42 +87,74 @@ function PortalNavigation({ signedIn }) {
   }
 
   useEffect(() => {
-    if (!openMenu) return
+    setMobileOpen(false)
+    setOpenMenu(null)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!mobileOpen && !openMenu) return
     function closeOutside(event) {
-      if (!nav.current?.contains(event.target)) setOpenMenu(null)
+      if (!header.current?.contains(event.target)) setMobileOpen(false)
+      const currentMenu = header.current?.querySelector(`[data-portal-menu="${openMenu}"]`)
+      if (!currentMenu?.contains(event.target)) setOpenMenu(null)
     }
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
-  }, [openMenu])
+  }, [mobileOpen, openMenu])
 
   function closeOnEscape(event) {
-    if (event.key !== 'Escape' || !openMenu) return
-    nav.current?.querySelector(`[aria-controls="portal-${openMenu}"]`)?.focus()
+    if (event.key !== 'Escape') return
+    if (openMenu) {
+      header.current?.querySelector(`[aria-controls="portal-${openMenu}"]`)?.focus()
+      setOpenMenu(null)
+    } else if (mobileOpen) {
+      setMobileOpen(false)
+      menuToggle.current?.focus()
+    }
+  }
+
+  function closeNavigation() {
+    setMobileOpen(false)
     setOpenMenu(null)
   }
 
-  return <nav ref={nav} onKeyDown={closeOnEscape} aria-label="Simulation portal" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 font-nav">
-    {navigation.map(([text, to]) => (
-      <NavLink key={to} to={to} onClick={() => setOpenMenu(null)} className={({ isActive }) => isActive ? 'text-gold' : 'text-white hover:text-sage'}>{t(text)}</NavLink>
-    ))}
-    {dropdowns.map(([key, label, links, width]) => {
-      const expanded = openMenu === key
-      const menuId = `portal-${key}`
-      return <div key={key} className="relative">
-        <button type="button" aria-expanded={expanded} aria-controls={menuId} className="cursor-pointer hover:text-sage"
-          onClick={() => setOpenMenu(previous => previous === key ? null : key)}>
-          <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {t(label)}
-        </button>
-        <div id={menuId} className={`absolute z-10 mt-2 ${expanded ? 'grid' : 'hidden'} ${width} gap-3 rounded-lg bg-forest-dark p-4 shadow-lg`}>
-          {links.map(([text, to]) => <NavLink key={to} to={to} end onClick={() => setOpenMenu(null)}
-            className={({ isActive }) => isActive ? 'text-gold' : 'hover:text-gold'}>{t(text)}</NavLink>)}
-          {key === 'account' && signedIn && <button type="button" onClick={signOut} disabled={logout.busy}
-            className="border-t border-white/20 pt-3 text-left hover:text-gold disabled:opacity-60">{t('Logout')}</button>}
-        </div>
+  return <header ref={header} onKeyDown={closeOnEscape} className="bg-forest px-5 py-4 text-white shadow-md md:py-5">
+    <div className="mx-auto grid max-w-[1140px] grid-cols-[1fr_auto] items-center gap-x-3 md:gap-y-4">
+      <Link to="/" className="justify-self-start"><Brand onDark /></Link>
+      <MenuToggle ref={menuToggle} controls="portal-navigation" open={mobileOpen} label={t('Toggle menu')}
+        className="md:hidden" onClick={() => {
+          setMobileOpen(!mobileOpen)
+          setOpenMenu(null)
+        }} />
+      <div className={`col-span-2 mt-4 border-t border-white/15 pt-3 md:col-span-1 md:mt-0 md:block md:border-0 md:pt-0 ${mobileOpen ? 'block' : 'hidden'}`}>
+        <PortalLanguageSelect />
       </div>
-    })}
-    {logout.error && <p role="alert" className="w-full text-sm text-sage">{logout.error.message}</p>}
-  </nav>
+      <nav id="portal-navigation" aria-label="Member navigation"
+        className={`col-span-2 mt-3 max-h-[min(55dvh,30rem)] flex-col divide-y divide-white/10 overflow-y-auto border-t border-white/15 font-nav md:mt-0 md:flex md:max-h-none md:flex-row md:flex-wrap md:gap-x-6 md:gap-y-3 md:divide-y-0 md:overflow-visible md:border-0 ${mobileOpen ? 'flex' : 'hidden'}`}>
+        {navigation.map(([text, to]) => (
+          <NavLink key={to} to={to} onClick={closeNavigation}
+              className={({ isActive }) => `block py-2.5 md:py-0 ${isActive ? 'text-gold' : 'text-white hover:text-sage'}`}>{t(text)}</NavLink>
+        ))}
+        {dropdowns.map(([key, label, links, width]) => {
+          const expanded = openMenu === key
+          const menuId = `portal-${key}`
+          return <div key={key} data-portal-menu={key} className="relative">
+            <button type="button" aria-expanded={expanded} aria-controls={menuId} className="w-full cursor-pointer py-2.5 text-left hover:text-sage md:w-auto md:py-0"
+              onClick={() => setOpenMenu(previous => previous === key ? null : key)}>
+              <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {t(label)}
+            </button>
+            <div id={menuId} className={`mb-2 gap-1 rounded-lg bg-forest-dark px-4 py-2 md:absolute md:z-10 md:mb-0 md:mt-2 md:gap-3 md:p-4 md:shadow-lg ${expanded ? 'grid' : 'hidden'} ${width}`}>
+              {links.map(([text, to]) => <NavLink key={to} to={to} end onClick={closeNavigation}
+                className={({ isActive }) => `py-2 md:py-0 ${isActive ? 'text-gold' : 'hover:text-gold'}`}>{t(text)}</NavLink>)}
+              {key === 'account' && signedIn && <button type="button" onClick={signOut} disabled={logout.busy}
+                className="border-t border-white/20 py-2 text-left hover:text-gold disabled:opacity-60 md:pb-0 md:pt-3">{t('Logout')}</button>}
+            </div>
+          </div>
+        })}
+        {logout.error && <p role="alert" className="w-full text-sm text-sage">{logout.error.message}</p>}
+      </nav>
+    </div>
+  </header>
 }
 
 export function PortalLayout() {
@@ -131,18 +167,10 @@ function PortalShell() {
   if (error?.status === 401) return <Navigate to="/login" replace />
   return (
     <>
-      <header className="bg-forest px-5 py-5 text-white shadow-md">
-        <div className="mx-auto max-w-[1140px]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link to="/"><Brand onDark /></Link>
-            <PortalLanguageSelect />
-          </div>
-          <PortalNavigation signedIn={Boolean(user)} />
-        </div>
-      </header>
+      <PortalHeader signedIn={Boolean(user)} />
       <PortalBanner />
       <main className={`${wrap} pt-8 pb-24`}>
-        <p className="mb-5 rounded-xl bg-sage px-5 py-3 font-bold text-forest">{t('Educational simulation · Simulated USDT · No real funds')}</p>
+        <p className="mb-5 rounded-xl bg-sage px-5 py-3 font-bold text-forest">{t('')}</p>
         <Feedback error={error} loading={!user}>
           {user && <Outlet context={user} />}
         </Feedback>
@@ -258,7 +286,7 @@ function DepositOption({ option, action, active, busy, onSelect }) {
   async function copyIdentifier() {
     try {
       await navigator.clipboard.writeText(option.identifier)
-      setCopyStatus('Simulation identifier copied.')
+      setCopyStatus('Identifier copied.')
     } catch {
       identifierField.current?.focus()
       identifierField.current?.select()
@@ -273,13 +301,13 @@ function DepositOption({ option, action, active, busy, onSelect }) {
     <div className="min-w-0 divide-y divide-dashed divide-ink/15 rounded-xl border border-dashed border-ink/15 text-center">
       <h2 className="break-words px-3 py-3 text-lg text-forest">{option.name}</h2>
       <p className="px-3 py-3 text-sm">{t('Deposit fee')} <strong>0 USDT</strong></p>
-      <p className="px-3 py-3 text-sm font-semibold text-ink">{t('Non-payable simulation identifier')}</p>
+      <p className="px-3 py-3 text-sm font-semibold text-ink">{t('')}</p>
       <div className="px-3 py-3">
         <div className="flex rounded-lg border border-ink/15">
-          <input ref={identifierField} aria-label={`Simulation identifier for ${option.name}`} readOnly value={option.identifier}
+          <input ref={identifierField} aria-label={`Identifier for ${option.name}`} readOnly value={option.identifier}
             onFocus={event => event.target.select()} className="min-w-0 flex-1 rounded-l-lg bg-paper px-3 py-2.5 font-mono text-xs text-forest" />
           <button type="button" onClick={copyIdentifier} className="shrink-0 rounded-r-lg bg-forest px-3 py-2.5 text-xs font-bold text-white hover:bg-forest-dark">
-            {t(copyStatus === 'Simulation identifier copied.' ? 'Copied' : 'Copy')}
+            {t(copyStatus === 'Identifier copied.' ? 'Copied' : 'Copy')}
           </button>
         </div>
         <p role="status" className="sr-only">{t(copyStatus)}</p>
@@ -314,8 +342,8 @@ function OperationOption({ option, kind, action, active, busy, onSelect }) {
         <div className="py-3"><dt>{t(option.payout_schedule === 'term' ? 'Illustrative return over the term' : 'Illustrative daily rate')}</dt><dd className="font-bold">{formatAmount(option.illustrative_rate)}%</dd></div>
         <div className="py-3"><dt>{t('Duration')}</dt><dd className="font-bold">{option.duration_months ? `${option.duration_months} ${t(option.duration_months === 1 ? 'month' : 'months')}` : `${option.duration_days} ${t('days')}`}</dd></div>
         <div className="py-3"><dt>{t('Interest payouts')}</dt><dd className="font-bold">{t(option.payout_schedule === 'weekly' ? 'Weekly and at maturity' : 'At maturity')}</dd></div>
-        <div className="py-3"><dt>{t('Simulated investment range')}</dt><dd className="break-words font-bold text-forest">{formatAmount(option.minimum)}–{formatAmount(option.maximum)} USDT</dd></div>
-      </dl> : <div className="rounded-lg bg-paper p-3 text-sm"><p>{option.coin} · {option.network}</p><p>{t('Simulated fee')} <strong>{formatAmount(option.fee)} USDT</strong></p></div>}
+        <div className="py-3"><dt>{t('Investment range')}</dt><dd className="break-words font-bold text-forest">{formatAmount(option.minimum)}–{formatAmount(option.maximum)} USDT</dd></div>
+      </dl> : <div className="rounded-lg bg-paper p-3 text-sm"><p>{option.coin} · {option.network}</p><p>{t('Fee')} <strong>{formatAmount(option.fee)} USDT</strong></p></div>}
       <button type="button" className={`${pill} w-full px-4 text-sm`} disabled={busy} onClick={() => onSelect(option.id)}>{t(action)}</button>
     </div>
   </article>
@@ -357,7 +385,7 @@ function DepositAmountDialog({ option, dismiss, next }) {
   return <OperationDialog title={option.name} close={dismiss}>
     <form onSubmit={submit}>
       <div className="px-5 py-6">
-        <label className="grid gap-2 font-bold">{t('Enter a simulated deposit amount')}
+        <label className="grid gap-2 font-bold">{t('Enter a deposit amount')}
           <span className="flex overflow-hidden rounded-lg border border-ink/20">
             <input name="amount" inputMode="decimal" pattern="[0-9]{1,12}([.][0-9]{1,6})?" required placeholder="0"
               onInput={event => event.currentTarget.setCustomValidity('')} className="min-w-0 flex-1 px-4 py-3" />
@@ -474,8 +502,8 @@ export function Operation({ kind }) {
         <form onSubmit={submit} className="grid gap-4 px-5 py-6">
         {review ? <dl className="grid gap-3 rounded-xl bg-paper p-4">
           <div className="flex flex-wrap justify-between gap-2"><dt>{t('Source wallet')}</dt><dd className="font-bold">{t(wallets[source][0])}</dd></div>
-          <div className="flex flex-wrap justify-between gap-2"><dt>{t('Amount (simulated USDT)')}</dt><dd className="font-bold">{formatAmount(amount)} USDT</dd></div>
-          {selected.fee != null && <div className="flex flex-wrap justify-between gap-2"><dt>{t('Simulated fee')}</dt><dd className="font-bold">{formatAmount(selected.fee)} USDT</dd></div>}
+          <div className="flex flex-wrap justify-between gap-2"><dt>{t('Amount USDT)')}</dt><dd className="font-bold">{formatAmount(amount)} USDT</dd></div>
+          {selected.fee != null && <div className="flex flex-wrap justify-between gap-2"><dt>{t('Fee')}</dt><dd className="font-bold">{formatAmount(selected.fee)} USDT</dd></div>}
         </dl> : <>
         <label className="grid gap-2">{t('Source wallet')}
             <select className={field} value={source} onChange={event => setSource(event.target.value)}>
@@ -488,15 +516,15 @@ export function Operation({ kind }) {
           {balances && <p>{t('Available Balance')} <strong>{formatAmount(balances[source === 'referral' ? 'referral_withdrawable' : wallets[source][1]])} USDT</strong></p>}
         </Feedback>
         {source === 'referral' && <p className="text-sm">{t('Referral earnings become available to withdraw seven days after they are credited.')}</p>}
-        {selected.fee != null && <p>{t('Simulated fee')} {formatAmount(selected.fee)} USDT</p>}
-        {kind === 'investments' && <p>{t('Simulated investment range')} {formatAmount(selected.minimum)}–{formatAmount(selected.maximum)} USDT</p>}
-        <label className="grid gap-2">{t('Amount (simulated USDT)')}
+        {selected.fee != null && <p>{t('Fee')} {formatAmount(selected.fee)} USDT</p>}
+        {kind === 'investments' && <p>{t('Investment range')} {formatAmount(selected.minimum)}–{formatAmount(selected.maximum)} USDT</p>}
+        <label className="grid gap-2">{t('Amount (USDT)')}
           <input name="amount" className={field} inputMode="decimal" pattern="[0-9]{1,12}([.][0-9]{1,6})?" required value={amount} onChange={event => setAmount(event.target.value)} />
         </label>
         </>}
         <div className="flex flex-wrap justify-end gap-3">
           {review && <button type="button" className={field} disabled={status.busy} onClick={() => { setStatus({}); setReview(false) }}>{t('Edit')}</button>}
-          <button className={pill} type="submit" disabled={status.busy}>{t(status.busy ? 'Submitting…' : isWithdrawal ? 'Confirm' : review ? 'Confirm simulated request' : 'Next')}</button>
+          <button className={pill} type="submit" disabled={status.busy}>{t(status.busy ? 'Submitting…' : isWithdrawal ? 'Confirm' : review ? 'Confirm request' : 'Next')}</button>
         </div>
         {status.error && <p role="alert">{status.error.message}</p>}
       </form></OperationDialog>}
@@ -520,7 +548,7 @@ export function TransferBalance() {
       const item = await api('/account/transfer/', { method: 'POST', data: { amount, request_key: attempt.current.key } })
       attempt.current = null
       setAmount('')
-      setStatus({ message: `Transferred ${formatAmount(item.amount)} simulated USDT. Reference ${item.reference}.` })
+      setStatus({ message: `Transferred ${formatAmount(item.amount)} USDT. Reference ${item.reference}.` })
       setVersion(value => value + 1)
     } catch (error) {
       setStatus({ error })
@@ -533,11 +561,11 @@ export function TransferBalance() {
         <label className="grid gap-2">{t('From')}<input className={field} value={t('Interest Wallet')} readOnly /></label>
         <label className="grid gap-2">{t('To')}<input className={field} value={t('Deposit Wallet')} readOnly /></label>
       </div>
-      <p>{t('Simulated fee')} <strong>0 USDT</strong></p>
+      <p>{t('Fee')} <strong>0 USDT</strong></p>
       <Feedback error={error} loading={!balances}>
         {balances && <p>{t('Available interest')} {formatAmount(balances.interest_balance)} USDT</p>}
       </Feedback>
-      <label className="grid gap-2">{t('Amount (simulated USDT)')}
+      <label className="grid gap-2">{t('Amount (USDT)')}
         <input className={field} inputMode="decimal" pattern="[0-9]+([.][0-9]{1,6})?" required value={amount} onChange={event => setAmount(event.target.value)} />
       </label>
       <button type="submit" className={pill} disabled={status.busy || !balances}>{t('Transfer')}</button>

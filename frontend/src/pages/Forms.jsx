@@ -90,7 +90,7 @@ function AuthField({ label, name, type, placeholder, optional, initialValue, aut
   )
 }
 
-const perks = ['Practise with simulated USDT', 'Compare investment scenarios', 'Review your wallet and investment history']
+const perks = ['', 'Compare investment scenarios', 'Review your wallet and investment history']
 
 // Login and register are full-screen pages without header or footer, as in the original.
 function AuthForm({ fields, action, endpoint, destination }) {
@@ -101,6 +101,11 @@ function AuthForm({ fields, action, endpoint, destination }) {
   async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
+    if ('confirm_password' in data && data.password !== data.confirm_password) {
+      setStatus({ error: 'Passwords do not match. Please try again.' })
+      event.currentTarget.elements.namedItem('confirm_password')?.focus()
+      return
+    }
     setStatus({ busy: true })
     try {
       const result = await api(endpoint, { method: 'POST', data })
@@ -130,7 +135,7 @@ const AuthPage = ({ title, subtitle, action, fields, footer, endpoint, destinati
       <div className="absolute inset-0 bg-gradient-to-br from-forest-dark/90 via-forest/80 to-forest/60" />
       <Link to="/" className="relative"><Brand onDark /></Link>
       <div className="relative">
-        <h2 className="max-w-md text-4xl leading-tight">Practise investment decisions with simulated USDT.</h2>
+        <h2 className="max-w-md text-4xl leading-tight">Investment decisions with USDT.</h2>
         <ul className="mt-8 space-y-4 text-lg text-sage">
           {perks.map((perk) => (
             <li key={perk} className="flex items-center gap-3">
@@ -158,7 +163,7 @@ const AuthPage = ({ title, subtitle, action, fields, footer, endpoint, destinati
 export function Login() {
   const [params] = useSearchParams()
   return (
-  <AuthPage key="login" destination={params.get('return') === 'contact' ? '/contact' : '/dashboard'} title="Welcome back" subtitle="Log in to your simulation account." action="Login Now" endpoint="/auth/login/"
+  <AuthPage key="login" destination={params.get('return') === 'contact' ? '/contact' : '/dashboard'} title="Welcome back" subtitle="Log in to your account." action="Login Now" endpoint="/auth/login/"
     fields={[[ 'Email or username', 'identifier', 'text', 'username'], ['Password', 'password', 'password', 'current-password']]}
     footer={<>Haven't an account? <Link to="/register" className="font-bold text-brand">Sign Up</Link></>} />
   )
@@ -171,7 +176,7 @@ export const StaffLogin = () => (
 )
 
 export const Register = () => (
-  <AuthPage key="register" title="Create your account" subtitle="Sign up for BridgeFunds’s educational simulation." action="Register" endpoint="/auth/register/"
-    fields={[[ 'Name', 'first_name', 'text', 'given-name'], ['Username', 'username', 'text', 'username'], ['Email', 'email', 'email', 'email'], ['Password', 'password', 'password', 'new-password'], ['Referral code (optional)', 'referral', 'text']]}
+  <AuthPage key="register" title="Create your account" subtitle="Sign up for BridgeFunds." action="Register" endpoint="/auth/register/"
+    fields={[[ 'Name', 'first_name', 'text', 'given-name'], ['Username', 'username', 'text', 'username'], ['Email', 'email', 'email', 'email'], ['Password', 'password', 'password', 'new-password'], ['Confirm password', 'confirm_password', 'password', 'new-password'], ['Referral code (optional)', 'referral', 'text']]}
     footer={<>Have an account? <Link to="/login" className="font-bold text-brand">Login</Link></>} />
 )

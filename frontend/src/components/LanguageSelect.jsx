@@ -4,16 +4,22 @@ import { useEffect } from 'react'
 
 export default function LanguageSelect() {
   useEffect(() => {
-    if (document.getElementById('google-translate-script')) return
-
     window.googleTranslateElementInit = () => {
-      new window.google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element')
+      const container = document.getElementById('google_translate_element')
+      if (container && !container.firstChild) {
+        new window.google.translate.TranslateElement({ pageLanguage: 'en' }, container.id)
+      }
     }
+    if (window.google?.translate?.TranslateElement) {
+      window.googleTranslateElementInit()
+      return
+    }
+    if (document.getElementById('google-translate-script')) return
     const script = document.createElement('script')
     script.id = 'google-translate-script'
     script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
     document.body.appendChild(script)
   }, [])
 
-  return <div id="google_translate_element" className="fixed bottom-4 left-4 z-30" />
+  return <div id="google_translate_element" className="sm:fixed sm:bottom-4 sm:left-4 sm:z-30" />
 }

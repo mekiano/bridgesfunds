@@ -1,5 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import LanguageSelect from './components/LanguageSelect'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import About from './pages/About'
 import Admission from './pages/Admission'
@@ -12,7 +11,6 @@ import StaffWorkspace from './admin/StaffWorkspace'
 import Home from './pages/Home'
 import LearnAlong from './pages/LearnAlong'
 import NotFound from './pages/NotFound'
-import PhotoCredits from './pages/PhotoCredits'
 import Plan from './pages/Plan'
 import Program from './pages/Program'
 import { Account, Dashboard, Operation, PortalLayout, Referrals, Transactions, TransferBalance } from './pages/Portal'
@@ -36,7 +34,6 @@ const pages = {
   '/how-to-enroll': Enroll,
   '/how-to-buy-crypto': CryptoGuide,
   '/contact': Contact,
-  '/photo-credits': PhotoCredits,
 }
 
 export default function App() {
@@ -76,11 +73,9 @@ export default function App() {
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route element={<><LanguageSelect /><Outlet /></>}>
-          <Route element={<Layout />}>
-            {Object.entries(pages).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
-            <Route path="*" element={<NotFound />} />
-          </Route>
+        <Route element={<Layout />}>
+          {Object.entries(pages).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -79,7 +79,7 @@ With over 1,000 staff across 30+ global offices, we've built a trusted trading e
 
       <section className={`${wrap} grid items-center gap-10 md:gap-14 md:grid-cols-2`}>
         <div>
-          <h2 className="text-4xl text-ink md:text-6xl">Investment Simulation</h2>
+          <h2 className="text-4xl text-ink md:text-6xl">Investment</h2>
           <p className="mt-3 text-sm font-bold uppercase tracking-widest text-brand">Allocations &nbsp; · &nbsp; Outcomes</p>
           <p className="my-6">Explore how asset allocation and market conditions can change a hypothetical portfolio.</p>
           <Link to="/register" className={dark}>Register</Link>
@@ -90,7 +90,7 @@ With over 1,000 staff across 30+ global offices, we've built a trusted trading e
           className="mx-auto block h-auto w-full max-w-[25rem]" />
       </section>
 
-      <nav aria-label="Simulation shortcuts" className={`${wrap} grid grid-cols-3 gap-3 text-center sm:gap-8`}>
+      <nav aria-label="Shortcuts" className={`${wrap} grid grid-cols-3 gap-3 text-center sm:gap-8`}>
         {[
           ['▣', 'Dashboard', '/dashboard'],
           ['⇄', 'Wallet Transfer', '/account/transfer'],
@@ -117,7 +117,7 @@ With over 1,000 staff across 30+ global offices, we've built a trusted trading e
         <div>
           <span className="font-display text-6xl leading-none text-brand" aria-hidden="true">“</span>
           <blockquote className="text-xl leading-relaxed text-ink md:text-2xl">
-            <p>Long-term investing starts with understanding your decisions. In the BridgeFunds simulation, you can explore active management, assess risk, and review how different assumptions shape hypothetical outcomes.</p>
+            <p>Long-term investing starts with understanding your decisions. In the BridgeFunds, you can explore active management, assess risk, and review how different assumptions shape hypothetical outcomes.</p>
           </blockquote>
           <figcaption className="mt-5">
             <svg aria-hidden="true" viewBox="0 0 214 64" className="mb-2 h-14 w-auto text-forest"
@@ -149,7 +149,7 @@ With over 1,000 staff across 30+ global offices, we've built a trusted trading e
           <ol className="mt-3 list-decimal space-y-2 pl-5">
             <li><strong>Registration.</strong> Select Register and enter your name, username, email, and password. Add a referral code if you have one.</li>
             <li><strong>Login.</strong> Enter your email or username and password. Enter your verification code if 2FA is enabled.</li>
-            <li><strong>Deposit.</strong> Choose a method, enter an amount, and select Payment Completed (Simulation). Upload a fictional PNG or JPEG slip and select Done. The deposit stays pending until staff approve it.</li>
+            <li><strong>Deposit.</strong> Choose a method, enter an amount, and select Payment Completed. Upload a fictional PNG or JPEG slip and select Done. The deposit stays pending until staff approve it.</li>
             <li><strong>Investment.</strong> Select an available plan. Choose the Deposit Wallet or Bonus Wallet, enter an amount, review the request, and confirm.</li>
             <li><strong>Withdrawal.</strong> Select a method and choose the Deposit, Interest, or Referral Wallet. Review the amount and any fee, then confirm and check Withdrawal History.</li>
           </ol>
@@ -183,7 +183,7 @@ With over 1,000 staff across 30+ global offices, we've built a trusted trading e
         <div>
           <p className={label}>Why BridgeFunds</p>
           <h2 className={title}>Make the strategy simple</h2>
-          <p className="mt-4">Use a single simulation to compare investment choices and see how they affect a hypothetical portfolio.</p>
+          <p className="mt-4">Use a single to compare investment choices and see how they affect a hypothetical portfolio.</p>
           <ul className="my-6 space-y-3 font-bold text-ink">
             {['Define an investment objective', 'Identify the risks involved', 'Review the hypothetical outcome'].map((item) => (
               <li key={item} className="flex items-center gap-3"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-sage text-sm text-brand" aria-hidden="true">✔</span>{item}</li>

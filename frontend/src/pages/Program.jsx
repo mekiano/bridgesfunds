@@ -11,7 +11,7 @@ const rows = [
   ['program-stocks.jpg', 'A diversified mix of stocks and crypto', 'Explore how spreading exposure across different assets can change a portfolio’s risk. Diversification still leaves room for losses.', 'A stock market chart with a red downward trend', '/plan', 'Explore Plans'],
   ['program-companies.jpg', 'Learn how funds invest in companies', 'See how a fund can hold shares in many companies and how those holdings shape its exposure.', 'An investing illustration with a globe and stacks of coins'],
   ['program-compounding.jpg', 'Understand the power of compounding', 'Use hypothetical examples to see how time, rates, and reinvestment can affect an outcome.', 'An illustration of a compound interest calculator', '/plan', 'Explore Plans'],
-  ['business-protection.jpg', 'Security & Protection', 'Enable two-factor authentication to add a verification step at sign-in. All BridgeFunds balances use simulated USDT and have no cash value.', 'A shield inside a safe in front of market chart graphics', '/important-disclosure', 'Read the Disclosure'],
+  ['business-protection.jpg', 'Security & Protection', 'Enable two-factor authentication to add a verification step at sign-in. All BridgeFunds balances use USDT and have no cash value.', 'A shield inside a safe in front of market chart graphics', '/important-disclosure', 'Read the Disclosure'],
 ]
 
 export default function Program() {
@@ -34,7 +34,7 @@ export default function Program() {
         <div>
           <Eyebrow>The trading world</Eyebrow>
           <h2 className="text-4xl text-forest">Build a more informed approach</h2>
-          <p className="my-5">Investment decisions start with understanding what you own, how companies operate, and where risk comes from. BridgeFunds gives you room to explore these ideas with simulated USDT.</p>
+          <p className="my-5">Investment decisions start with understanding what you own, how companies operate, and where risk comes from. BridgeFunds gives you room to explore these ideas with USDT.</p>
           <Button to="/plan">Explore Plans</Button>
         </div>
         <div className="space-y-4">

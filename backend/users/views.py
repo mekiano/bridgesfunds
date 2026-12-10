@@ -33,16 +33,23 @@ class InvalidSession(APIException):
 
 class Registration(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    confirm_password = serializers.CharField(required=False, write_only=True, trim_whitespace=False, max_length=128)
     referral = serializers.CharField(required=False, allow_blank=True, max_length=32, write_only=True)
 
     class Meta:
         model = User
-        fields = ["username", "email", "first_name", "password", "referral"]
+        fields = ["username", "email", "first_name", "password", "confirm_password", "referral"]
 
     def validate_username(self, value):
         if "@" in value:
             raise serializers.ValidationError("Use a username without an @ character.")
         return value
+
+    def validate(self, data):
+        confirmation = data.pop("confirm_password", None)
+        if confirmation is not None and data["password"] != confirmation:
+            raise ValidationError({"confirm_password": "Passwords do not match."})
+        return data
 
     def create(self, data):
         code = data.pop("referral", "")

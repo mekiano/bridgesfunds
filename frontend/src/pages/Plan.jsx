@@ -5,7 +5,7 @@ import { Eyebrow, Pricing, card, wrap } from '../components/ui'
 const steps = [
   ['Choose a learning focus', 'Compare the concepts above and choose what you want to practise.'],
   ['Create your account', 'Register with a username and email address.'],
-  ['Open a simulated plan', 'Review the active plan terms and select an amount in simulated USDT.'],
+  ['Open a plan', 'Review the active plan terms and select an amount in USDT.'],
 ]
 
 export default function Plan() {
@@ -16,8 +16,8 @@ export default function Plan() {
         <div className="absolute inset-0 bg-gradient-to-r from-forest-dark/90 to-forest-dark/40" />
         <div className={`${wrap} relative py-20 md:py-36`}>
           <p className="mb-4 text-sm font-bold uppercase tracking-widest text-gold">Investment plans</p>
-          <h1 className="max-w-2xl text-4xl leading-tight md:text-6xl">Explore simulated investment plans</h1>
-          <p className="mt-6 max-w-md text-lg text-white/80">Practise portfolio decisions using fictional plan terms and simulated USDT.</p>
+          <h1 className="max-w-2xl text-4xl leading-tight md:text-6xl">Digital Currency Investment Made Simple With Auto Trading</h1>
+          <p className="mt-6 max-w-md text-lg text-white/80">e have simplifies the trading experience by making it possible to manage your portfolio without manually dealing with exchanges.</p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Link to="/register" className="rounded-full bg-gold px-9 py-3 font-bold text-ink transition hover:bg-white hover:text-ink">Register</Link>
             <Link to="/login" className="rounded-full border-2 border-white px-9 py-3 font-bold text-white transition hover:bg-white hover:text-ink">Login</Link>
@@ -45,13 +45,13 @@ export default function Plan() {
 
       <section className="bg-gradient-to-br from-forest to-forest-dark py-14 text-center text-white md:py-20">
         <div className={wrap}>
-          <h2 className="mx-auto max-w-xl text-3xl md:text-4xl">Ready to try a simulated plan?</h2>
+          <h2 className="mx-auto max-w-xl text-3xl md:text-4xl">Ready to try a plan?</h2>
           <p className="mx-auto mt-4 max-w-lg text-white/75">Create an account to view the active plans and their illustrative terms in the portal.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link to="/register" className="rounded-full bg-white px-9 py-3 font-bold text-ink transition hover:bg-sage hover:text-ink">Register Now</Link>
             <Link to="/contact" className="rounded-full border-2 border-white px-9 py-3 font-bold text-white transition hover:bg-white hover:text-ink">Contact us</Link>
           </div>
-          <p className="mt-8 text-sm text-white/60">Please read our <Link to="/important-disclosure" className="underline hover:text-white">Important Disclosure</Link> before using the simulation.</p>
+          <p className="mt-8 text-sm text-white/60">Please read our <Link to="/important-disclosure" className="underline hover:text-white">Important Disclosure</Link> before using the it.</p>
         </div>
       </section>
     </>

@@ -1,0 +1,20 @@
+Wikimedia Commons photographs distributed with BridgeFunds
+Photographs were resized and cropped for the site.
+
+classroom.jpg — Adult coding collaborate, Christina Morillo (CC0 1.0)
+https://commons.wikimedia.org/wiki/File:Adult-coding-collaborate-1181472.jpg
+
+coding.jpg — Programmer at work, Crew (CC0 1.0)
+https://commons.wikimedia.org/wiki/File:Programmer_at_work_(Unsplash).jpg
+
+graduation.jpg — Graduation (UHPC 6212), unknown photographer (public domain)
+https://commons.wikimedia.org/wiki/File:Graduation_(UHPC_6212).jpg
+
+study.jpg — Woman Learning to Code, gdsteam (CC BY 2.0)
+https://commons.wikimedia.org/wiki/File:Woman_Learning_to_Code.jpg
+
+books.jpg — Cozy study space with an open book, fresh apple, and laptop, Shixart1985 (CC BY 2.0)
+https://commons.wikimedia.org/wiki/File:Cozy_study_space_with_an_open_book,_fresh_apple,_and_laptop_on_a_desk_in_bright_natural_light.jpg
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 2.0: https://creativecommons.org/licenses/by/2.0/

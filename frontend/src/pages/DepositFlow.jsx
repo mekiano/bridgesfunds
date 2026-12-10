@@ -57,7 +57,7 @@ export function DepositReview({ proof = false }) {
   async function copyIdentifier() {
     try {
       await navigator.clipboard.writeText(method.identifier)
-      setCopy('Simulation identifier copied.')
+      setCopy('Identifier copied.')
     } catch {
       identifierField.current?.focus()
       identifierField.current?.select()
@@ -96,7 +96,7 @@ export function DepositReview({ proof = false }) {
         <p className="font-display text-xl font-bold text-forest">{method.name} · {amount}</p>
         <p>{t('A submitted slip creates a pending request. Your balance updates after staff approval.')}</p>
         <label className="grid gap-2 rounded-xl border border-dashed border-ink/25 bg-paper p-4 font-bold text-forest">
-          {t('Simulation slip')}
+          {t('Slip')}
           <span id="slip-hint" className="text-sm font-normal text-ink">{t('Choose a sample PNG or JPEG. Large images are resized and compressed before upload.')}</span>
           <input aria-describedby="slip-hint" name="proof" type="file" accept="image/png,image/jpeg" required className="w-full min-w-0 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sage file:px-4 file:py-2 file:font-bold file:text-forest" />
         </label>
@@ -110,13 +110,13 @@ export function DepositReview({ proof = false }) {
             ['Amount (USDT)', amount],
             ['Deposit fee', '0 USDT'],
             ['Total', amount],
-            ['Status', t('Awaiting a simulation slip')],
+            ['Status', t('Awaiting a slip')],
           ].map(([label, value]) => <div className="flex flex-wrap justify-between gap-2 px-4 py-3" key={label}>
             <dt>{t(label)}</dt><dd className="font-bold text-forest">{value}</dd>
           </div>)}
         </dl>
         <div className="rounded-xl bg-sage p-4">
-          <label htmlFor="confirmation-identifier" className="font-bold text-forest">{t('Non-payable simulation identifier')}</label>
+          <label htmlFor="confirmation-identifier" className="font-bold text-forest">{t('')}</label>
           <div className="mt-2 flex">
             <input id="confirmation-identifier" className={`${field} min-w-0 flex-1 rounded-r-none font-mono text-xs`}
               ref={identifierField} value={method.identifier} readOnly onFocus={event => event.currentTarget.select()} />
@@ -125,7 +125,7 @@ export function DepositReview({ proof = false }) {
           {copy && <p role="status" className="mt-2 text-sm">{t(copy)}</p>}
           <p className="mt-2 text-sm">{t('Use the identifier for this exercise only. Do not send real funds.')}</p>
         </div>
-        <Link to="/deposit/proof" state={state} className={`${pill} text-center`}>{t('Payment Completed (Simulation)')}</Link>
+        <Link to="/deposit/proof" state={state} className={`${pill} text-center`}>{t('Payment Completed')}</Link>
         <Link className="text-sm font-bold text-brand hover:underline" to="/deposit">{t('Back to deposit methods')}</Link>
       </section>}
   </Feedback>

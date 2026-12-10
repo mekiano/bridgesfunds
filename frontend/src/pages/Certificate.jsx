@@ -17,7 +17,7 @@ function SampleCertificate() {
       <div className="relative rounded-2xl bg-white p-3 shadow-xl">
        <div className="rounded-xl border-2 border-gold/70 p-7 text-center sm:p-9">
         <Brand />
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.25em] text-ink/70">Simulation Completion</p>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.25em] text-ink/70">Completion</p>
         <p className="mt-6 text-sm">Practice record for</p>
         <p className="mt-2 border-b border-ink/20 pb-2 font-display text-2xl font-bold text-ink">Learner Name</p>
         <p className="mt-4 text-sm">Scenario reviewed</p>
@@ -31,7 +31,7 @@ function SampleCertificate() {
         </div>
        </div>
       </div>
-      <figcaption className="relative mt-5 text-center text-sm">Illustrative record. Use the portal history to review your own simulation activity.</figcaption>
+      <figcaption className="relative mt-5 text-center text-sm">Illustrative record. Use the portal history to review your own activity.</figcaption>
     </figure>
   )
 }
@@ -42,7 +42,7 @@ export default function Certificate() {
       <section className="bg-gradient-to-br from-forest to-forest-dark text-white">
         <div className={`${wrap} py-14 md:py-24`}>
           <p className="mb-4 text-sm font-bold uppercase tracking-widest text-gold">Recognition</p>
-          <h1 className="max-w-3xl text-4xl leading-tight md:text-5xl">Simulation Completion</h1>
+          <h1 className="max-w-3xl text-4xl leading-tight md:text-5xl">Completion</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/75">An example of how to record and review a completed investment exercise.</p>
         </div>
       </section>
@@ -66,7 +66,7 @@ export default function Certificate() {
       <section className="bg-white">
         <div className={`${wrap} py-14 text-center md:py-20`}>
           <h2 className="mx-auto max-w-xl text-3xl text-ink md:text-4xl">Ready to try an exercise?</h2>
-          <p className="mx-auto my-5 max-w-lg">Explore the simulation plans and choose a concept you want to practise.</p>
+          <p className="mx-auto my-5 max-w-lg">Explore the plans and choose a concept you want to practise.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button to="/plan">View Plans</Button>
             <Link to="/important-disclosure" className="rounded-full border-2 border-ink px-8 py-3 font-bold text-ink transition hover:bg-forest hover:text-white">Important Disclosure</Link>

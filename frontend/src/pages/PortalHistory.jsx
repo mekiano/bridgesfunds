@@ -30,7 +30,7 @@ export function OperationHistory({ kind }) {
   return <>
     <div className="mb-5 flex flex-wrap items-center justify-end gap-4">
       {state?.reference && <p role="status" className="mr-auto break-all font-semibold text-forest">
-        {t(kind === 'deposits' ? 'Deposit submitted for review.' : 'Simulation request recorded.')} {state.reference}
+        {t(kind === 'deposits' ? 'Deposit submitted for review.' : 'request recorded.')} {state.reference}
       </p>}
       <Link to={base} className={pill}>{t(backLabel)}</Link>
     </div>
@@ -58,7 +58,7 @@ export function OperationReceipt({ kind }) {
           ['Source wallet', data.source_wallet && t(sourceLabels[data.source_wallet])],
           ['Fee (USDT)', data.fee != null && money(data.fee)],
           ['Coin and network', data.destination && `${data.coin} · ${data.network}`],
-          ['Simulated destination address', data.destination],
+          ['Destination address', data.destination],
           ['Date', data.created_at && datetime(data.created_at)],
           ['Start date', data.starts_at && datetime(data.starts_at)],
           ['Maturity date', data.matures_at && datetime(data.matures_at)],

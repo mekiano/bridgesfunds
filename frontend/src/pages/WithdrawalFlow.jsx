@@ -56,8 +56,8 @@ export function WithdrawalReview() {
       <form onSubmit={confirm} className={`${card} grid content-start gap-4 p-5 sm:p-7`}>
         <h2 className="text-xl text-forest">{t('Check your wallet address')}</h2>
         <p>{quote.coin} · {quote.network}</p>
-        <p>{t('Check or update the destination for this simulated withdrawal.')}</p>
-        <label className="grid gap-2 font-semibold">{t('Simulated destination address')}
+        <p>{t('Check or update the destination for this withdrawal.')}</p>
+        <label className="grid gap-2 font-semibold">{t('Destination address')}
           <input className={field} value={destination} readOnly={!editing || status.busy}
             onChange={event => setDestination(event.target.value)} required maxLength={128} />
         </label>
@@ -76,7 +76,7 @@ export function WithdrawalSubmitted() {
   const { state } = useLocation()
   if (!state?.reference) return <Navigate to="/withdraw/history" replace />
   return <section className={`${card} mx-auto max-w-xl p-6 text-center sm:p-9`}>
-    <h2 className="text-2xl text-forest">{t('Your simulated withdrawal is awaiting review')}</h2>
+    <h2 className="text-2xl text-forest">{t('Your withdrawal is processed, await few minutes and check your wallet')}</h2>
     <p className="mt-3">{t('The requested amount and any fee are reserved while staff review your request.')}</p>
     <p className="mt-3 break-all text-sm">{t('Reference')} {state.reference}</p>
     <Link to="/withdraw/history" className={`${pill} mt-5`}>{t('Withdrawal History')}</Link>

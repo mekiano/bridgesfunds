@@ -3,7 +3,7 @@ import { card, wrap } from '../components/ui'
 
 const links = [
   ['Home', '/', 'Start from the beginning'],
-  ['Investment Plans', '/plan', 'Compare the simulated plan topics'],
+  ['Investment Plans', '/plan', 'Compare the plan topics'],
   ['Investment Education', '/program', 'Explore portfolio concepts'],
   ['Contact', '/contact', 'Ask us a question'],
 ]

@@ -4,7 +4,7 @@ const images = `${import.meta.env.BASE_URL}images/`
 const features = [
   ['↔', 'Copy Trading Concepts', 'Start with a hypothetical portfolio and explore how following a strategy changes your exposure.'],
   ['≋', 'Repeatable Scenarios', 'Change one assumption at a time and compare the outcomes under the same conditions.'],
-  ['◇', 'Risk Management', 'Review concentration, potential losses, and the trade-offs behind a simulated decision.'],
+  ['◇', 'Risk Management', 'Review concentration, potential losses, and the trade-offs behind a decision.'],
 ]
 const leadership = [
   ['Alexander Leo', 'CEO', 'alexander-leo.jpg'],
@@ -22,7 +22,7 @@ export default function LearnAlong() {
         <div className={`${wrap} py-16 md:py-24`}>
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-sage">Copy Trading</p>
           <h1 className="text-4xl md:text-6xl">About Us</h1>
-          <p className="mx-auto mb-6 mt-4 max-w-xl text-white/90">Explore how following a portfolio strategy can affect allocation and risk. Use fictional examples and simulated USDT to compare decisions.</p>
+          <p className="mx-auto mb-6 mt-4 max-w-xl text-white/90">Explore how following a portfolio strategy can affect allocation and risk.</p>
           <Button to="/plan">Explore Plans</Button>
         </div>
       </section>
@@ -31,7 +31,7 @@ export default function LearnAlong() {
         <div className={`${wrap} py-12 md:py-16`}>
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
             <h2 className="text-3xl text-forest md:text-4xl">Our Story</h2>
-            <p className="leading-relaxed">Following someone else’s portfolio can look simple. Understanding why it behaves the way it does takes practice. BridgeFunds gives learners a place to compare hypothetical strategies and review each decision using simulated USDT.</p>
+            <p className="leading-relaxed">Following someone else’s portfolio can look simple.</p>
             <ul className="divide-y divide-forest/15 md:row-start-2">
               {features.map(([icon, title, text]) => (
                 <li key={title} className="flex gap-3 py-4 first:pt-0">

@@ -13,15 +13,13 @@
 }
 
 admin.{$SITE_DOMAIN} {
+	redir / /staff/sign-in 302
+
 	root * /srv
 	encode gzip
 
 	handle /api/* {
 		reverse_proxy backend:8000
-	}
-
-	handle / {
-		redir /staff/sign-in 302
 	}
 
 	handle {
