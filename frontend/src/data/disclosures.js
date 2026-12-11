@@ -1,4 +1,4 @@
-export const disclosureIntro = "BridgeFunds is an educational investment simulation. It gives users a place to explore investment concepts and practise account workflows using fictional balances and scenarios."
+export const disclosureIntro = ""
 
 export const disclosurePoints = [
    `We understand that speed, accuracy, and reliability are crucial when it comes to trading. That’s why we have invested in state-of-the-art trading technology that ensures lightning-fast execution, real-time market data, and advanced charting tools. With our platform, you can stay ahead of the curve and make informed trading decisions based on robust analysis. Investment advisory services offered by BridgeFunds.`,
@@ -26,7 +26,7 @@ export const disclosurePoints = [
 
 ]
 
-export const disclosureFooter = "BridgeFunds provides educational material and does not execute trades or hold customer funds."
+export const disclosureFooter = ""
 
 // export const disclosureIntro = `Your introductory paragraph goes here.`;
 

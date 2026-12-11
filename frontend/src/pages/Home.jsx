@@ -128,7 +128,7 @@ With over 1,000 staff across 30+ global offices, we've built a trusted trading e
               <path d="M45 54c47-10 103-10 161-8-18 1-24 4-26 8" strokeWidth="1.1" />
             </svg>
             <span className="block font-bold text-ink">Stephanie Brook</span>
-            <span className="text-sm">Trade Expert · Fictional profile</span>
+            <span className="text-sm">Trade Expert</span>
           </figcaption>
         </div>
       </figure>

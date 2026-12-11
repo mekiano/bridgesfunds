@@ -51,7 +51,7 @@ export default function Plan() {
             <Link to="/register" className="rounded-full bg-white px-9 py-3 font-bold text-ink transition hover:bg-sage hover:text-ink">Register Now</Link>
             <Link to="/contact" className="rounded-full border-2 border-white px-9 py-3 font-bold text-white transition hover:bg-white hover:text-ink">Contact us</Link>
           </div>
-          <p className="mt-8 text-sm text-white/60">Please read our <Link to="/important-disclosure" className="underline hover:text-white">Important Disclosure</Link> before using the it.</p>
+          {/* <p className="mt-8 text-sm text-white/60">Please read our <Link to="/important-disclosure" className="underline hover:text-white">Important Disclosure</Link> before using the it.</p> */}
         </div>
       </section>
     </>

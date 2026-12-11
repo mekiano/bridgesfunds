@@ -44,13 +44,13 @@ export default function Enroll() {
 
       <section className="bg-white">
         <div className={`${wrap} grid items-center gap-10 py-14 md:grid-cols-2 md:gap-14 md:py-20`}>
-          <PublicImage name="books" className={`aspect-[4/3] ${photo}`} />
+          <PublicImage src={`${import.meta.env.BASE_URL}images/review-balance.jpg`} alt="A hand holding a coin over a savings jar with a small green plant" className={`${photo} max-w-sm justify-self-center`} />
           <div>
             <Eyebrow>Ready when you are</Eyebrow>
             <h2 className="text-3xl text-ink md:text-4xl">Review your balance</h2>
             <p className="my-5">A deposit is an exercise. It changes your wallet balance after staff confirmation.</p>
             <Button>Register</Button>
-            <p className="mt-6 text-sm">Please read our <Link to="/important-disclosure" className="font-bold text-brand underline">Important Disclosure</Link> before using it.</p>
+            {/* <p className="mt-6 text-sm">Please read our <Link to="/important-disclosure" className="font-bold text-brand underline">Important Disclosure</Link> before using it.</p> */}
           </div>
         </div>
       </section>
