@@ -62,6 +62,50 @@ export const Disclosure = () => (
   </>
 )
 
+export function CompanyCompliance() {
+  return (
+    <>
+      <section className="relative isolate overflow-hidden border-b-4 border-gold/70 bg-gradient-to-br from-forest to-forest-dark text-white">
+        <img src={`${import.meta.env.BASE_URL}images/compliance-background.jpg`} alt=""
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full object-cover object-[center_76%] opacity-65 brightness-65 [mask-image:linear-gradient(to_left,black,transparent)] md:w-3/5" />
+        <div aria-hidden="true" className="absolute -top-28 -right-16 -z-10 size-96 rounded-full border border-gold/30 md:-right-8 md:size-[32rem]" />
+        <div aria-hidden="true" className="absolute -top-12 -right-24 -z-10 size-80 rounded-full border border-gold/25 md:size-[28rem]" />
+        <div className={`${wrap} py-14 md:py-20`}>
+          <p className="mb-4 flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-gold">
+            <span aria-hidden="true" className="h-px w-8 bg-gold" />Company documents
+          </p>
+          <h1 className="max-w-2xl text-4xl leading-tight md:text-5xl">Company Certificate of Compliance</h1>
+        </div>
+      </section>
+      <section className="bg-gradient-to-br from-paper via-paper to-sage/80">
+        <div className={`${wrap} grid items-center gap-8 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-16 md:py-16`}>
+          <div className="max-w-md border-l-2 border-gold pl-5 md:pl-7">
+            <h2 className="text-2xl text-forest md:text-3xl">Certificate availability</h2>
+            <p className="mt-3 text-ink/80">The certificate is displayed on this page for reference..</p>
+            <Link to="/contact" className="mt-5 inline-flex font-semibold text-forest underline underline-offset-4">Contact support</Link>
+          </div>
+          <div className="relative mx-auto w-full max-w-sm rounded-2xl border border-gold/75 bg-forest p-3 shadow-xl sm:p-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-1.5 rounded-xl border border-gold/45"
+          />
+
+          <img
+            src="/images/cert.jpg"
+            alt="Profile portrait"
+            className="aspect-[3/4] w-full rounded-lg border border-gold/50 object-cover object-top"
+          />
+        </div>
+          {/* <div className="relative mx-auto w-full max-w-sm rounded-2xl border border-gold/75 bg-forest p-3 shadow-xl sm:p-4">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-1.5 rounded-xl border border-gold/45" />
+            <div aria-hidden="true" className="aspect-[3/4] w-full rounded-lg border border-gold/50 bg-white" />
+          </div> */}
+        </div>
+      </section>
+    </>
+  )
+}
+
 export function OperatingStatus({ license = false }) {
   return <Document eyebrow="" icon="📄"
     title={license ? 'Certificate Of License' : 'Certificate of Operation'}

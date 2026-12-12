@@ -1,6 +1,7 @@
 // Public website branding.
 export const site = {
   name: 'BridgeFunds',
+  supportEmail: 'support@bridgefundsmanagement.com',
   tagline: '',
 }
 
@@ -12,6 +13,7 @@ export const nav = [
   ['Insights', [
     ['Insights', '/program'],
     ['Important Disclosure', '/important-disclosure'],
+    ['Company Certificate of Compliance', '/company-certificate-of-compliance'],
   ]],
   ['Trading Programme', '/admission'],
   ['Business Account', '/business-account'],

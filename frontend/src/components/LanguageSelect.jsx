@@ -21,5 +21,5 @@ export default function LanguageSelect() {
     document.body.appendChild(script)
   }, [])
 
-  return <div id="google_translate_element" className="sm:fixed sm:bottom-4 sm:left-4 sm:z-30" />
+  return <div id="google_translate_element" className="fixed bottom-3 left-3 z-30 sm:bottom-5 sm:left-5" />
 }

@@ -31,6 +31,13 @@ SECRET_KEY = setting("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in backend/.env or the process environment.")
 DEBUG = setting("DJANGO_DEBUG") == "1"
+EMAIL_HOST = "in-v3.mailjet.com"
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True
+EMAIL_TIMEOUT = 10
+EMAIL_HOST_USER = setting("MAILJET_API_KEY", "")
+EMAIL_HOST_PASSWORD = setting("MAILJET_SECRET_KEY", "")
+DEFAULT_FROM_EMAIL = setting("MAILJET_FROM_EMAIL", "")
 STAFF_FRONTEND_ORIGIN = setting("STAFF_FRONTEND_ORIGIN", "").rstrip("/")
 TOTP_ENCRYPTION_KEY = setting("TOTP_ENCRYPTION_KEY")
 ALLOWED_HOSTS = [host.strip() for host in setting("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]

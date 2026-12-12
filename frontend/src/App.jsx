@@ -1,12 +1,14 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import LanguageSelect from './components/LanguageSelect'
+import { PortalLanguageBar, PortalLocale } from './components/PortalChrome'
 import About from './pages/About'
 import Admission from './pages/Admission'
 import BusinessAccount from './pages/BusinessAccount'
 import Certificate from './pages/Certificate'
-import { CryptoGuide, Disclosure, OperatingStatus } from './pages/Documents'
+import { CompanyCompliance, CryptoGuide, Disclosure, OperatingStatus } from './pages/Documents'
 import Enroll from './pages/Enroll'
-import { Contact, Login, Register, StaffLogin } from './pages/Forms'
+import { Contact, ForgotPassword, Login, Register, StaffLogin } from './pages/Forms'
 import StaffWorkspace from './admin/StaffWorkspace'
 import Home from './pages/Home'
 import LearnAlong from './pages/LearnAlong'
@@ -25,6 +27,7 @@ const pages = {
   '/plan': Plan,
   '/program': Program,
   '/certificate': Certificate,
+  '/company-certificate-of-compliance': CompanyCompliance,
   '/certificate-of-operation': OperatingStatus,
   '/certificate-of-license': () => <OperatingStatus license />,
   '/important-disclosure': Disclosure,
@@ -40,10 +43,22 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/staff" element={<StaffWorkspace />} />
-        <Route path="/staff/sign-in" element={<StaffLogin />} />
-        <Route path="/staff/manage/*" element={<Navigate to="/staff?section=management" replace />} />
-        <Route path="/admin" element={<Navigate to="/staff" replace />} />
+        <Route element={<PortalLocale><PortalLanguageBar /><Outlet /></PortalLocale>}>
+          <Route path="/staff" element={<StaffWorkspace />} />
+          <Route path="/staff/sign-in" element={<StaffLogin />} />
+          <Route path="/staff/forgot-password" element={<ForgotPassword staff />} />
+          <Route path="/staff/manage/*" element={<Navigate to="/staff?section=management" replace />} />
+          <Route path="/admin" element={<Navigate to="/staff" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+        <Route element={<><LanguageSelect /><Outlet /></>}>
+          <Route element={<Layout />}>
+            {Object.entries(pages).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Route>
         <Route element={<PortalLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/investment" element={<Operation key="investments" kind="investments" />} />
@@ -70,12 +85,6 @@ export default function App() {
           <Route path="/account/support" element={<SupportPage />} />
           <Route path="/account/support/new" element={<SupportPage key="new-ticket" createOnly />} />
           <Route path="/account/support/:reference" element={<TicketPage />} />
-        </Route>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route element={<Layout />}>
-          {Object.entries(pages).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
-          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

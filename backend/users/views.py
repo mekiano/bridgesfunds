@@ -23,6 +23,7 @@ from rest_framework_simplejwt.utils import get_md5_hash_password
 from referrals.models import Referral
 from wallets.models import Wallet
 from .auth import active_sessions, check_csrf, idle_limit
+from .email_verification import email_verification
 from .models import AuthSession, User
 from .security import check_login
 
@@ -51,16 +52,21 @@ class Registration(serializers.ModelSerializer):
         confirmation = data.pop("confirm_password", None)
         if confirmation is not None and data["password"] != confirmation:
             raise ValidationError({"confirm_password": "Passwords do not match."})
+        user = User(**{key: value for key, value in data.items() if key not in {"referral", "password"}})
+        try:
+            validate_password(data["password"], user)
+        except PasswordError as error:
+            raise ValidationError({"password": error.messages}) from error
+        if User.objects.filter(email__iexact=data["email"]).exists():
+            raise ValidationError({"email": "Email is already in use."})
+        if data.get("referral") and not User.objects.filter(referral_code=data["referral"]).exists():
+            raise ValidationError({"referral": "Unknown referral code."})
         return data
 
     def create(self, data):
         code = data.pop("referral", "")
         password = data.pop("password")
         user = User(**data)
-        try:
-            validate_password(password, user)
-        except PasswordError as error:
-            raise ValidationError({"password": error.messages}) from error
         referrer = User.objects.filter(referral_code=code).first() if code else None
         if code and not referrer:
             raise ValidationError({"referral": "Unknown referral code."})
@@ -112,7 +118,11 @@ def register(request):
     check_csrf(request)
     form = Registration(data=request.data)
     form.is_valid(raise_exception=True)
-    return start_session(form.save())
+    email = form.validated_data["email"]
+    return email_verification(
+        request, purpose="register", recipient=email, identity=email.casefold(),
+        payload=form.validated_data, action=lambda: start_session(form.save()),
+    )
 
 @api_view(["POST"])
 @authentication_classes([])
@@ -139,6 +149,63 @@ def login(request):
     if result != "valid":
         raise InvalidSession("Invalid, expired or previously used verification credentials.")
     return response
+
+class RecoveryEmail(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordRecovery(RecoveryEmail):
+    password = serializers.CharField(trim_whitespace=False, max_length=128)
+    confirm_password = serializers.CharField(trim_whitespace=False, max_length=128)
+
+    def validate(self, data):
+        if data["password"] != data["confirm_password"]:
+            raise ValidationError({"confirm_password": "Passwords do not match."})
+        return data
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([AuthThrottle])
+@sensitive_variables("password", "form")
+def reset_password(request):
+    check_csrf(request)
+    form = RecoveryEmail(data=request.data)
+    form.is_valid(raise_exception=True)
+    email = form.validated_data["email"]
+    user = User.objects.filter(email__iexact=email, is_active=True).first()
+    credentials = [user.pk, user.password, user.auth_revision] if user else None
+
+    def save_password():
+        if not user:
+            raise ValidationError("This code is invalid or has expired. Request a new code.")
+        current = User.objects.select_for_update().get(pk=user.pk)
+        if (not current.is_active or current.email != user.email
+                or [current.pk, current.password, current.auth_revision] != credentials):
+            raise ValidationError("Your account details have changed. Request a new code.")
+        form = PasswordRecovery(data=request.data)
+        form.is_valid(raise_exception=True)
+        password = form.validated_data["password"]
+        try:
+            validate_password(password, current)
+        except PasswordError as error:
+            raise ValidationError({"password": error.messages}) from error
+        current.set_password(password)
+        current.auth_revision += 1
+        current.save(update_fields=["password", "auth_revision"])
+        AuthSession.objects.filter(user=current).delete()
+        response = Response({"ok": True})
+        response.delete_cookie("sim_access", path="/api/", samesite="Lax")
+        response.delete_cookie("sim_refresh", path="/api/auth/", samesite="Lax")
+        return response
+
+    return email_verification(
+        request, purpose="reset-password", recipient=user.email if user else email,
+        identity=email.casefold(), payload=credentials, action=save_password,
+        send=user is not None, hide_delivery_error=True,
+    )
+
 
 @api_view(["GET", "POST"])
 def session_activity(request):

@@ -20,20 +20,21 @@ h1, h2, h3 { @apply font-display font-bold tracking-tight; }
 /* Language selector: show only the dropdown, without the "Powered by" block. */
 #google_translate_element .goog-te-gadget { font-size: 0; line-height: 0; color: transparent; }
 #google_translate_element .goog-te-gadget > span { display: none; }
-#google_translate_element select.goog-te-combo {
-  margin: 0;
-  min-width: 15rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 6px;
-  background: white;
-  padding: 0.6rem 1rem;
-  font: 400 1.05rem/1.4 var(--font-sans);
-  color: #555;
+#google_translate_element select.goog-te-combo,
+.language-picker {
+  @apply m-0 h-11 w-44 cursor-pointer rounded-full bg-forest px-3 font-sans text-sm font-bold text-white shadow-md hover:bg-forest-dark md:h-12 md:px-4 md:text-base;
+  color-scheme: dark;
 }
 
-/* Smaller language selector on phones so it covers less content. */
-@media (max-width: 640px) {
-  #google_translate_element select.goog-te-combo { min-width: 0; width: 10.5rem; padding: .45rem .75rem; font-size: .95rem; }
+#google_translate_element select.goog-te-combo {
+  @apply md:w-52;
+}
+
+#google_translate_element select.goog-te-combo option,
+.language-picker option,
+.language-picker optgroup {
+  @apply bg-white text-ink;
+  color-scheme: light;
 }
 
 @keyframes market-ticker-scroll {

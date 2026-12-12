@@ -21,7 +21,9 @@ async function request(path, { method = 'GET', data } = {}) {
   }
   if (!response.ok) {
     const message = payload?.detail || Object.entries(payload ?? {}).map(([field, value]) => `${field}: ${value}`).join(' ')
-    throw Object.assign(new Error(message || unavailable), { status: response.status })
+    throw Object.assign(new Error(message || unavailable), {
+      status: response.status, retryAfter: Number(response.headers.get('Retry-After')) || 0,
+    })
   }
   return payload
 }

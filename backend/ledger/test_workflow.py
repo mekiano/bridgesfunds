@@ -1,4 +1,7 @@
+import re
 from decimal import Decimal
+
+from django.core import mail
 from secrets import token_urlsafe
 from unittest.mock import patch
 from uuid import uuid4
@@ -38,7 +41,10 @@ class SimulationWorkflowTest(TestCase):
             for key, value in expected.items():
                 self.assertEqual(Decimal(response.data[key]), Decimal(value), key)
 
-        post("/api/auth/register/", {"username": "simulation_workflow", "email": "workflow@example.test", "password": password})
+        registration = {"username": "simulation_workflow", "email": "workflow@example.test", "password": password}
+        challenge = post("/api/auth/register/", registration, expected=202)
+        code = re.search(r"\b[0-9]{6}\b", mail.outbox[-1].body).group()
+        post("/api/auth/register/", {**registration, "verification_id": challenge["verification_id"], "verification_code": code})
         post("/api/auth/logout/", {})
         post("/api/auth/login/", {"identifier": "workflow@example.test", "password": password})
         dashboard(balance="0", interest_balance="0", total_deposit="0")

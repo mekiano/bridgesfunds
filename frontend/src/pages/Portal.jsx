@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import Brand from '../components/Brand'
 import MenuToggle from '../components/MenuToggle'
+import EmailCode, { EmailCodeActions, useEmailCode } from '../components/EmailCode'
+import PasswordForm from '../components/PasswordForm'
 import ResponsiveRecords from '../components/ResponsiveRecords'
 import { useSessionTimeout } from '../data/sessionTimeout'
 import { api } from '../data/api'
@@ -9,7 +11,7 @@ import { formatAmount } from '../data/amounts'
 import BitcoinChart from '../components/BitcoinChart'
 import MarketTicker from '../components/MarketTicker'
 import { card, pill, wrap } from '../components/ui'
-import { PortalBanner, PortalChat, PortalLanguageSelect, PortalLocale, usePortalText } from '../components/PortalChrome'
+import { PortalBanner, PortalChat, PortalLanguageBar, PortalLocale, usePortalText } from '../components/PortalChrome'
 
 const navigation = [
   ['Dashboard', '/dashboard'], ['Investment', '/investment'], ['Deposit', '/deposit'],
@@ -128,9 +130,6 @@ function PortalHeader({ signedIn }) {
           setMobileOpen(!mobileOpen)
           setOpenMenu(null)
         }} />
-      <div className={`col-span-2 mt-4 border-t border-white/15 pt-3 md:col-span-1 md:mt-0 md:block md:border-0 md:pt-0 ${mobileOpen ? 'block' : 'hidden'}`}>
-        <PortalLanguageSelect />
-      </div>
       <nav id="portal-navigation" aria-label="Member navigation"
         className={`col-span-2 mt-3 max-h-[min(55dvh,30rem)] flex-col divide-y divide-white/10 overflow-y-auto border-t border-white/15 font-nav md:mt-0 md:flex md:max-h-none md:flex-row md:flex-wrap md:gap-x-6 md:gap-y-3 md:divide-y-0 md:overflow-visible md:border-0 ${mobileOpen ? 'flex' : 'hidden'}`}>
         {navigation.map(([text, to]) => (
@@ -170,6 +169,7 @@ function PortalShell() {
   if (error?.status === 401) return <Navigate to="/login" replace />
   return (
     <>
+      <PortalLanguageBar aboveTicker={Boolean(user)} />
       <PortalHeader signedIn={Boolean(user)} />
       <PortalBanner />
       <main className={`${wrap} pt-8 pb-24`}>
@@ -645,20 +645,22 @@ export function Account({ passwordOnly = false }) {
   const user = useOutletContext()
   const navigate = useNavigate()
   const [status, setStatus] = useState({})
+  const email = useEmailCode()
   async function submit(event, path, method, exit = false) {
     event.preventDefault()
     const form = event.currentTarget
     const data = Object.fromEntries(new FormData(form))
-    if (path === '/account/password/' && data.password !== data.confirm_password) {
-      setStatus({ error: new Error(t('Passwords do not match.')) })
-      return
-    }
     setStatus({ busy: true })
     try {
-      await api(path, { method, data })
-      if (exit) navigate('/login', { replace: true })
-      else setStatus({ message: 'Profile saved.' })
+      const result = await api(path, { method, data: email.fields(data, event.nativeEvent.submitter) })
+      if (email.handleResponse(result)) setStatus({})
+      else if (exit) navigate('/login', { replace: true })
+      else {
+        email.reset()
+        setStatus({ message: 'Profile saved.' })
+      }
     } catch (error) {
+      email.handleError(error)
       setStatus({ error })
     }
   }
@@ -667,18 +669,16 @@ export function Account({ passwordOnly = false }) {
       {!passwordOnly && <form className={`${card} grid gap-4 p-6`} onSubmit={event => submit(event, '/account/', 'PATCH')}>
         <h2 className="text-xl">{t('Profile Settings')}</h2>
         <p>{user.username}</p>
+        <fieldset hidden={Boolean(email.id)} className={email.id ? 'hidden' : 'grid gap-4'}>
         <label className="grid gap-2">{t('First name')}<input className={field} name="first_name" defaultValue={user.first_name} /></label>
         <label className="grid gap-2">{t('Last name')}<input className={field} name="last_name" defaultValue={user.last_name} /></label>
         <label className="grid gap-2">{t('Email')}<input className={field} name="email" type="email" required defaultValue={user.email} /></label>
-        <button className={pill} disabled={status.busy}>{t('Save profile')}</button>
+        </fieldset>
+        {email.id && <EmailCode id={email.id} resent={email.resent} field={field} t={t} />}
+        <button className={pill} disabled={status.busy}>{t(email.id ? 'Verify and save profile' : 'Save profile')}</button>
+        {email.id && <EmailCodeActions resendAt={email.resendAt} busy={status.busy} t={t} onBack={() => { email.reset(); setStatus({}) }} />}
       </form>}
-      {passwordOnly && <form className={`${card} grid content-start gap-4 p-6`} onSubmit={event => submit(event, '/account/password/', 'POST', true)}>
-        <h2 className="text-xl">{t('Change password')}</h2>
-        <label className="grid gap-2">{t('Current password')}<input className={field} name="current_password" type="password" autoComplete="current-password" required /></label>
-        <label className="grid gap-2">{t('New password')}<input className={field} name="password" type="password" autoComplete="new-password" required /></label>
-        <label className="grid gap-2">{t('Confirm new password')}<input className={field} name="confirm_password" type="password" autoComplete="new-password" required /></label>
-        <button className={pill} disabled={status.busy}>{t('Change password')}</button>
-      </form>}
+      {passwordOnly && <PasswordForm className={`${card} grid content-start gap-4 p-6`} field={field} button={pill} signInPath="/login" t={t} />}
     </div>
     {!passwordOnly && <form className="mt-6" onSubmit={event => submit(event, '/auth/logout/', 'POST', true)}>
       <button className={pill} disabled={status.busy}>{t('Logout')}</button>

@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Brand from '../components/Brand'
+import WhatsAppSupportLink from '../components/WhatsAppSupportLink'
+import EmailCode, { EmailCodeActions, useEmailCode } from '../components/EmailCode'
+import { usePortalText } from '../components/PortalChrome'
 import { api } from '../data/api'
+import { site } from '../data/site'
 import { Img, wrap } from '../components/ui'
 
 const input = 'mt-2 w-full rounded-lg border border-ink/20 bg-white px-4 py-3 font-normal text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15'
@@ -35,6 +39,8 @@ export function Contact() {
           <h1 className="max-w-md text-4xl leading-tight text-forest md:text-5xl">Have questions about us?</h1>
           <p className="mt-4 max-w-lg">Send a message about BridgeFunds, your account, or a practice exercise. <Link to="/login?return=contact" className="font-semibold text-forest underline">Sign in</Link> to submit it and follow replies.</p>
 
+          <WhatsAppSupportLink className="mt-5 inline-flex rounded-full border border-forest px-5 py-2.5 font-semibold text-forest hover:bg-sage" />
+
           <form onSubmit={submit} className="mt-8 grid gap-4">
             <label className="block max-w-md font-semibold text-ink">Subject
               <input name="subject" className={input} maxLength={160} required />
@@ -52,7 +58,10 @@ export function Contact() {
 
           <div className="mt-8 border-b border-forest/30 pb-6 text-center">
             <h2 className="text-xl text-forest">Enquiry</h2>
-            <Link to="/account/support" className="mt-2 inline-block text-forest underline">View existing support tickets</Link>
+            <div className="mt-2 grid gap-2">
+              <a href={`mailto:${site.supportEmail}`} className="text-forest underline [overflow-wrap:anywhere]">{site.supportEmail}</a>
+              <Link to="/account/support" className="text-forest underline">View existing support tickets</Link>
+            </div>
           </div>
         </div>
       </section>
@@ -93,15 +102,17 @@ function AuthField({ label, name, type, placeholder, optional, initialValue, aut
 const perks = ['Compare investment scenarios', 'Review your wallet and investment history']
 
 // Login and register are full-screen pages without header or footer, as in the original.
-function AuthForm({ fields, action, endpoint, destination }) {
+function AuthForm({ fields, action, endpoint, destination, recovery }) {
+  const { t } = usePortalText()
   const [params] = useSearchParams()
   const [status, setStatus] = useState({})
   const [verificationRequired, setVerificationRequired] = useState(false)
+  const email = useEmailCode()
 
   async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
-    if ('confirm_password' in data && data.password !== data.confirm_password) {
+    if (event.nativeEvent.submitter?.value !== 'resend' && 'confirm_password' in data && data.password !== data.confirm_password) {
       setStatus({ error: 'Passwords do not match. Please try again.' })
       event.currentTarget.elements.namedItem('confirm_password')?.focus()
       return
@@ -126,7 +137,11 @@ function AuthForm({ fields, action, endpoint, destination }) {
     }
     setStatus({ busy: true })
     try {
-      const result = await api(endpoint, { method: 'POST', data })
+      const result = await api(endpoint, { method: 'POST', data: email.fields(data, event.nativeEvent.submitter) })
+      if (email.handleResponse(result)) {
+        setStatus({})
+        return
+      }
       if (result.two_factor_required) {
         setVerificationRequired(true)
         setStatus({})
@@ -134,6 +149,7 @@ function AuthForm({ fields, action, endpoint, destination }) {
       }
       window.location.replace(destination)
     } catch (error) {
+      email.handleError(error)
       setStatus({ error: error.message })
     }
   }
@@ -142,14 +158,25 @@ function AuthForm({ fields, action, endpoint, destination }) {
     {params.get('expired') === '1' && endpoint === '/auth/login/' && <p role="status" className="rounded-lg bg-sage px-4 py-3 text-forest">
       Your session expired. Please sign in again.
     </p>}
-    {fields.map(([label, name, type, autoComplete]) => <AuthField key={name} label={label} name={name} type={type} autoComplete={autoComplete} placeholder={name === 'referral' ? 'Paste a code or referral link' : `Enter ${label.toLowerCase()}`} optional={name === 'referral'} initialValue={name === 'referral' ? params.get('ref') ?? '' : undefined} />)}
+    {params.get('password') === 'changed' && endpoint === '/auth/login/' && <p role="status" className="rounded-lg bg-sage px-4 py-3 text-forest">
+      Password changed. Sign in with your new password.
+    </p>}
+    <fieldset hidden={Boolean(email.id)}>
+    {fields.map(([label, name, type, autoComplete]) => <AuthField key={name} label={t(label)} name={name} type={type} autoComplete={autoComplete} placeholder={name === 'referral' ? 'Paste a code or referral link' : `Enter ${label.toLowerCase()}`} optional={name === 'referral'} initialValue={name === 'referral' ? params.get('ref') ?? '' : undefined} />)}
+    </fieldset>
+    {email.id && <EmailCode id={email.id} resent={email.resent} recovery={recovery} field={input} t={t} />}
+    {recovery && email.id && <>
+      <AuthField label={t('New password')} name="password" type="password" autoComplete="new-password" />
+      <AuthField label={t('Confirm new password')} name="confirm_password" type="password" autoComplete="new-password" />
+    </>}
     {verificationRequired && <AuthField label="Authenticator or recovery code" name="code" type="text" autoComplete="one-time-code" />}
-    <button className="mt-6 w-full rounded-full bg-brand px-6 py-3 text-base font-bold text-white transition hover:bg-forest-dark" disabled={status.busy}>{verificationRequired ? 'Verify and log in' : action}</button>
+    <button className="mt-6 w-full rounded-full bg-brand px-6 py-3 text-base font-bold text-white transition hover:bg-forest-dark" disabled={status.busy}>{t(email.id ? (recovery ? 'Reset password' : 'Verify email and register') : verificationRequired ? 'Verify and log in' : action)}</button>
+    {email.id && <div className="mt-3"><EmailCodeActions resendAt={email.resendAt} busy={status.busy} t={t} onBack={() => { email.reset(); setStatus({}) }} /></div>}
     {status.error && <p role="alert" className="mt-4 rounded-lg bg-gold/15 px-4 py-3">{status.error}</p>}
   </form>
 }
 
-const AuthPage = ({ title, subtitle, action, fields, footer, endpoint, destination = '/dashboard' }) => (
+const AuthPage = ({ title, subtitle, action, fields, footer, endpoint, destination = '/dashboard', showWhatsApp = false, recovery = false, recoveryPath }) => (
   <main className="grid min-h-screen lg:grid-cols-2">
     <aside className="relative hidden overflow-hidden bg-forest text-white lg:flex lg:flex-col lg:justify-between lg:p-14">
       <Img name="classroom" className="absolute inset-0 h-full opacity-40" />
@@ -173,8 +200,10 @@ const AuthPage = ({ title, subtitle, action, fields, footer, endpoint, destinati
         <Link to="/" className="block text-center lg:hidden"><Brand /></Link>
         <h1 className="mt-6 text-center text-3xl text-ink lg:mt-0 lg:text-left lg:text-4xl">{title}</h1>
         <p className="mt-2 text-center text-base lg:text-left">{subtitle}</p>
-        <AuthForm fields={fields} action={action} endpoint={endpoint} destination={destination} />
+        <AuthForm fields={fields} action={action} endpoint={endpoint} destination={destination} recovery={recovery} />
+        {recoveryPath && <Link to={recoveryPath} className="mt-4 block text-center text-sm font-semibold text-forest underline lg:text-left">Forgot password?</Link>}
         <p className="mt-6 border-t border-ink/10 pt-6 text-center text-base lg:text-left">{footer}</p>
+        {showWhatsApp && <WhatsAppSupportLink className="mt-3 block text-center text-sm font-bold text-forest underline underline-offset-4 lg:text-left" />}
         <Link to="/" className="mt-3 block text-center text-sm font-bold text-ink/70 hover:text-brand lg:text-left">← Return Home</Link>
       </div>
     </section>
@@ -184,20 +213,29 @@ const AuthPage = ({ title, subtitle, action, fields, footer, endpoint, destinati
 export function Login() {
   const [params] = useSearchParams()
   return (
-  <AuthPage key="login" destination={params.get('return') === 'contact' ? '/contact' : '/dashboard'} title="Welcome back" subtitle="Log in to your account." action="Login Now" endpoint="/auth/login/"
+  <AuthPage key="login" showWhatsApp recoveryPath="/forgot-password" destination={params.get('return') === 'contact' ? '/contact' : '/dashboard'} title="Welcome back" subtitle="Log in to your account." action="Login Now" endpoint="/auth/login/"
     fields={[[ 'Email or username', 'identifier', 'text', 'username'], ['Password', 'password', 'password', 'current-password']]}
     footer={<>Haven't an account? <Link to="/register" className="font-bold text-brand">Sign Up</Link></>} />
   )
 }
 
 export const StaffLogin = () => (
-  <AuthPage key="staff-login" title="Staff sign in" subtitle="Sign in with your authorized BridgeFunds staff account." action="Sign in" endpoint="/auth/login/"
+  <AuthPage key="staff-login" recoveryPath="/staff/forgot-password" title="Staff sign in" subtitle="Sign in with your authorized BridgeFunds staff account." action="Sign in" endpoint="/auth/login/"
     destination="/staff" fields={[[ 'Email or username', 'identifier', 'text', 'username'], ['Password', 'password', 'password', 'current-password']]}
     footer={<Link to="/login" className="font-bold text-brand">Go to member sign in</Link>} />
 )
 
+export function ForgotPassword({ staff = false }) {
+  const signIn = staff ? '/staff/sign-in' : '/login'
+  return <AuthPage recovery showWhatsApp={!staff} title="Reset your password"
+    subtitle="Enter your account email to request a six-digit code." action="Email me a code"
+    endpoint="/auth/password-reset/" destination={signIn + '?password=changed'}
+    fields={[[ 'Email', 'email', 'email', 'email']]}
+    footer={<Link to={signIn} className="font-bold text-brand">Back to sign in</Link>} />
+}
+
 export const Register = () => (
-  <AuthPage key="register" title="Create your account" subtitle="Sign up for BridgeFunds." action="Register" endpoint="/auth/register/"
+  <AuthPage key="register" showWhatsApp title="Create your account" subtitle="Sign up for BridgeFunds." action="Register" endpoint="/auth/register/"
     fields={[[ 'Name', 'first_name', 'text', 'given-name'], ['Username', 'username', 'text', 'username'], ['Email', 'email', 'email', 'email'], ['Password', 'password', 'password', 'new-password'], ['Confirm password', 'confirm_password', 'password', 'new-password'], ['Referral code or link (optional)', 'referral', 'text']]}
     footer={<>Have an account? <Link to="/login" className="font-bold text-brand">Login</Link></>} />
 )

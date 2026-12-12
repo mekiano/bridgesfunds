@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Brand from './Brand'
-import LanguageSelect from './LanguageSelect'
 import MenuToggle from './MenuToggle'
 import { PortalChat } from './PortalChrome'
 import { footerLinks, nav, site } from '../data/site'
@@ -111,10 +110,10 @@ export default function Layout() {
           <div>
             <h3 className="mb-5 text-lg text-ink">Get in touch</h3>
             <p>Get help with your account.</p>
-            <Link to="/account/support" className="mt-4 block text-brand hover:underline">Support tickets</Link>
+            <a href={`mailto:${site.supportEmail}`} className="mt-4 block text-brand [overflow-wrap:anywhere] hover:underline">{site.supportEmail}</a>
+            <Link to="/account/support" className="mt-2 block text-brand hover:underline">Support tickets</Link>
           </div>
         </div>
-        <div className="px-5 pb-5 sm:p-0"><LanguageSelect /></div>
         <p className="border-t border-ink/10 px-5 pb-22 pt-6 text-center text-sm sm:py-6">Copyright © {new Date().getFullYear()} {site.name}</p>
       </footer>
       <PortalChat publicPage />

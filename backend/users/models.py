@@ -33,4 +33,15 @@ class AuthSession(models.Model):
     last_activity = models.DateTimeField(default=timezone.now)
 
 
+class EmailChallenge(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    nonce = models.UUIDField(default=uuid4)
+    binding = models.CharField(max_length=64, blank=True)
+    code_digest = models.CharField(max_length=64, blank=True)
+    sent_at = models.DateTimeField(null=True)
+    window_started_at = models.DateTimeField(default=timezone.now)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    send_count = models.PositiveSmallIntegerField(default=0)
+
+
 from .security_models import RecoveryCode, TwoFactor  # noqa: F401

@@ -65,6 +65,7 @@ urlpatterns = [
     path("api/auth/csrf/", auth.csrf),
     path("api/auth/register/", auth.register),
     path("api/auth/login/", auth.login),
+    path("api/auth/password-reset/", auth.reset_password),
     path("api/auth/refresh/", auth.refresh),
     path("api/session/activity/", auth.session_activity),
     path("api/auth/logout/", auth.logout),

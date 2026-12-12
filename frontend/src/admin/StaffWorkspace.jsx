@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import Brand from '../components/Brand'
 import MenuToggle from '../components/MenuToggle'
+import PasswordForm from '../components/PasswordForm'
+import { usePortalText } from '../components/PortalChrome'
 import ResponsiveRecords from '../components/ResponsiveRecords'
 import { useSessionTimeout } from '../data/sessionTimeout'
 import { api } from '../data/api'
@@ -280,6 +282,7 @@ function ManagementTool({ tool, params, setParams }) {
 }
 
 export default function StaffWorkspace() {
+  const { t } = usePortalText()
   const [payouts, setPayouts] = useState({})
   const [revision, setRevision] = useState(0)
   const [signOut, setSignOut] = useState({})
@@ -322,16 +325,17 @@ export default function StaffWorkspace() {
         <nav id="staff-navigation" aria-label="Staff navigation"
           onClick={event => { if (event.target.closest('a')) setMenuOpen(false) }}
           className={`w-full flex-col items-start gap-4 border-t border-white/20 pt-4 md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:border-0 md:pt-0 ${menuOpen ? 'flex' : 'hidden'}`}>
-          <Link to="/staff">Overview</Link>
-          {Object.keys(data?.sections ?? {}).map(key => <Link key={key} to={`?section=${key}`} aria-current={section === key ? 'page' : undefined} className={section === key ? 'font-bold underline' : undefined}>{names[key]}</Link>)}
-          {data && <Link to="?section=management" aria-current={management ? 'page' : undefined}>Management</Link>}
-          {data && <button className="rounded-lg border border-white/40 px-3 py-1.5" disabled={signOut.busy} onClick={logout}>Sign out</button>}
+          <Link to="/staff">{t('Overview')}</Link>
+          {Object.keys(data?.sections ?? {}).map(key => <Link key={key} to={`?section=${key}`} aria-current={section === key ? 'page' : undefined} className={section === key ? 'font-bold underline' : undefined}>{t(names[key])}</Link>)}
+          {data && <Link to="?section=management" aria-current={management ? 'page' : undefined}>{t('Management')}</Link>}
+          {data && <Link to="?section=password" aria-current={section === 'password' ? 'page' : undefined}>{t('Change password')}</Link>}
+          {data && <button className="rounded-lg border border-white/40 px-3 py-1.5" disabled={signOut.busy} onClick={logout}>{t('Logout')}</button>}
         </nav>
       </div>
     </header>
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
       <p className="mb-3 text-sm font-semibold text-forest">Staff workspace · Simulated USDT</p>
-      <h1 className="mb-5 text-3xl text-forest sm:text-4xl">{management ? 'Management' : available ? names[section] : 'Overview'}</h1>
+      <h1 className="mb-5 text-3xl text-forest sm:text-4xl">{section === 'password' ? 'Account' : management ? 'Management' : available ? names[section] : 'Overview'}</h1>
       {signOut.error && <Notice error>{signOut.error}</Notice>}
       {error && <Notice error>{error.status === 403 ? <>A staff account is required. <Link className="underline" to="/staff/sign-in">Sign in with a staff account</Link></> : error.message}</Notice>}
       {!data && !error && <Notice>Loading staff workspace…</Notice>}
@@ -359,7 +363,8 @@ export default function StaffWorkspace() {
       {data && management && (tool
         ? <ManagementTool key={tool} {...{ tool, params, setParams }} />
         : <Management groups={data.management} />)}
-      {data && section && !available && !management && <Notice error>This section is unavailable for your account.</Notice>}
+      {data && section === 'password' && <PasswordForm className={`${panel} grid max-w-xl gap-4`} field={input} button={button} signInPath="/staff/sign-in" t={t} />}
+      {data && section && section !== 'password' && !available && !management && <Notice error>This section is unavailable for your account.</Notice>}
     </main>
   </div>
 }

@@ -3,10 +3,23 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../data/api'
 import { browserLanguages, extraPortalTranslation, portalLanguages, translatePortalCatalog } from '../data/portalLanguages'
+import WhatsAppSupportLink from './WhatsAppSupportLink'
 import { hideSmartsupp, loadSmartsupp, onSmartsuppClose, smartsuppWidgetKey } from '../data/smartsupp'
 import { pill, wrap } from './ui'
 
 const labels = {
+  'Check your inbox for a six-digit code. The code expires in 10 minutes.': ['Revisa tu correo para ver el código de seis dígitos. Caduca en 10 minutos.', 'Consultez votre boîte mail pour obtenir le code à six chiffres. Il expire dans 10 minutes.'],
+  'Verification code': ['Código de verificación', 'Code de vérification'],
+  'Resend code': ['Reenviar código', 'Renvoyer le code'],
+  'Edit details': ['Editar datos', 'Modifier les informations'],
+  'Email me a code': ['Enviarme un código por correo', 'M’envoyer un code par e-mail'],
+  'Verify and change password': ['Verificar y cambiar contraseña', 'Vérifier et changer le mot de passe'],
+  'Verify email and register': ['Verificar correo y registrarse', 'Vérifier l’e-mail et s’inscrire'],
+  'Verify and save profile': ['Verificar y guardar perfil', 'Vérifier et enregistrer le profil'],
+  'Overview': ['Resumen', 'Vue d’ensemble'],
+  'Management': ['Gestionar', 'Gestion'],
+  'Deposits': ['Depósitos', 'Dépôts'],
+  'Withdrawals': ['Retiros', 'Retraits'],
   'Language': ['Idioma', 'Langue'],
   'Dashboard': ['Panel', 'Tableau de bord'],
   'Investment': ['Inversión', 'Investissement'],
@@ -77,6 +90,7 @@ const labels = {
   'Confirmed': ['Confirmado', 'Confirmé'],
   'Rejected': ['Rechazado', 'Rejeté'],
   'Expired': ['Vencido', 'Expiré'],
+  'Chat on WhatsApp': ['Chatear por WhatsApp', 'Discuter sur WhatsApp'],
   'Support chat': ['Chat de soporte', 'Chat d’assistance'],
   'Send us a message': ['Envíanos un mensaje', 'Envoyez-nous un message'],
   'Welcome to BridgeFunds! 👋 Whether you have a specific question or need assistance, we’re here for you.': ['¡Te damos la bienvenida a BridgeFunds! 👋 Si tienes una pregunta concreta o necesitas ayuda, estamos aquí para ayudarte.', 'Bienvenue sur BridgeFunds ! 👋 Si vous avez une question précise ou besoin d’aide, nous sommes là pour vous.'],
@@ -277,9 +291,9 @@ export function PortalLanguageSelect() {
 
   return <div className="grid justify-items-start gap-1.5 text-sm text-sage sm:justify-items-end">
     <div className="flex flex-wrap items-center gap-2">
-      <label className="flex items-center gap-2 font-semibold">
-        {t('Language')}
-        <select className="max-w-44 rounded-lg bg-white px-3 py-2 text-ink" disabled={status.busy} value={requested ?? lang} onChange={chooseLanguage}>
+      <label className="block">
+        <span className="sr-only">{t('Language')}</span>
+        <select className="language-picker" disabled={status.busy} value={requested ?? lang} onChange={chooseLanguage}>
           <optgroup label="Built-in languages">
             {Object.entries(portalLanguages).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
           </optgroup>
@@ -293,6 +307,12 @@ export function PortalLanguageSelect() {
     </div>
     {status.busy && <p role="status">{status.progress != null && status.progress < 100 ? `Downloading language pack… ${status.progress}%` : 'Preparing translation…'}</p>}
     {status.error && <p role="alert">This browser couldn’t load the language. Try again or choose a built-in language.</p>}
+  </div>
+}
+
+export function PortalLanguageBar({ aboveTicker = false }) {
+  return <div className={`fixed bottom-3 left-3 z-30 max-w-[calc(100%_-_7rem)] sm:bottom-5 sm:left-5 ${aboveTicker ? 'md:bottom-17' : ''}`}>
+    <PortalLanguageSelect />
   </div>
 }
 
@@ -329,6 +349,7 @@ export function PortalBanner() {
 
 const chatPath = '/account/support/chat/'
 const chatKey = smartsuppWidgetKey(import.meta.env.VITE_SMARTSUPP_CHAT_URL)
+const whatsappChatLink = 'mt-2 block rounded-full border border-forest px-4 py-2.5 text-center text-sm font-bold text-forest hover:bg-sage'
 export function PortalChat({ publicPage = false }) {
   const { t } = usePortalText()
   const welcomeKey = publicPage ? 'bridgefunds-public-chat-welcome-seen' : 'hazemobile-chat-welcome-seen'
@@ -427,7 +448,7 @@ export function PortalChat({ publicPage = false }) {
 
   if (stage === 'provider') return null
 
-  return <div className={`fixed right-3 z-30 flex max-w-[calc(100%_-_1.5rem)] flex-col items-end gap-2 sm:right-5 ${publicPage ? 'bottom-3 sm:bottom-5' : 'bottom-3 md:bottom-17'}`}>
+  return <div className={`fixed right-3 z-30 flex max-w-[calc(100%_-_1.5rem)] flex-col items-end gap-2 sm:right-5 ${publicPage ? 'bottom-3 sm:bottom-5' : 'bottom-3 sm:bottom-5 md:bottom-17'}`}>
     {(stage === 'welcome' || stage === 'connecting') && <section id="portal-chat" aria-labelledby="portal-chat-title" className="w-80 max-w-full rounded-2xl border border-ink/15 bg-white p-4 shadow-xl">
       <header className="flex items-center gap-3">
         <BrandMark />
@@ -438,6 +459,7 @@ export function PortalChat({ publicPage = false }) {
       <button type="button" className={`${pill} mt-4 w-full`} disabled={stage === 'connecting'} onClick={startChat}>
         {t(stage === 'connecting' ? 'Connecting to support…' : 'Let’s chat')}
       </button>
+      <WhatsAppSupportLink className={whatsappChatLink}>{t('Chat on WhatsApp')}</WhatsAppSupportLink>
     </section>}
     {stage === 'sign-in' && <section id="portal-chat" aria-labelledby="portal-chat-title" className="w-80 max-w-full rounded-2xl border border-ink/15 bg-white p-4 shadow-xl">
       <header className="flex items-center gap-3">
@@ -447,6 +469,7 @@ export function PortalChat({ publicPage = false }) {
       </header>
       <p className="mt-3 text-sm">Sign in to send a message through BridgeFunds support.</p>
       <Link to="/login?return=contact" className={`${pill} mt-4 w-full text-center`}>Sign in for support</Link>
+      <WhatsAppSupportLink className={whatsappChatLink}>{t('Chat on WhatsApp')}</WhatsAppSupportLink>
     </section>}
     {open && <section id="portal-chat" aria-labelledby="portal-chat-title" className="flex max-h-[calc(100dvh-8rem)] w-88 max-w-full flex-col overflow-hidden rounded-2xl border border-ink/15 bg-white shadow-xl">
       <header className="flex items-center justify-between gap-3 bg-forest px-4 py-3 text-white">
@@ -470,7 +493,16 @@ export function PortalChat({ publicPage = false }) {
         {status.error && <p role="alert" className="text-sm">{status.error.message}</p>}
       </form>
     </section>}
-    <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-forest px-3.5 text-xs font-bold text-white shadow-md hover:bg-forest-dark sm:px-8 sm:py-3 sm:text-base" aria-expanded={stage !== null} aria-controls={stage ? 'portal-chat' : undefined}
-      onClick={() => stage ? dismiss() : setStage('welcome')}>{t('Support chat')}</button>
+    <button type="button" className="inline-flex h-11 items-center gap-2 rounded-full bg-blue-700 py-1 pl-3 pr-1 text-sm font-bold text-white shadow-md hover:bg-blue-800 md:h-12 md:bg-forest md:px-8 md:py-3 md:text-base md:hover:bg-forest-dark"
+      aria-label={t('Support chat')} aria-expanded={stage !== null} aria-controls={stage ? 'portal-chat' : undefined}
+      onClick={() => stage ? dismiss() : setStage('welcome')}>
+      <span className="md:hidden">{t('Chat')}</span>
+      <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-blue-600 md:hidden">
+        <svg viewBox="0 0 24 24" className="size-5 fill-current">
+          <path d="M12 3c5 0 9 3.4 9 7.7s-4 7.7-9 7.7a11 11 0 0 1-2.4-.3L5 21l.8-4.7A7.4 7.4 0 0 1 3 10.7C3 6.4 7 3 12 3Z" />
+        </svg>
+      </span>
+      <span className="hidden md:inline">{t('Support chat')}</span>
+    </button>
   </div>
 }
